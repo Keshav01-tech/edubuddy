@@ -6,10 +6,12 @@
 
 import { readToken, bearer } from './_lib/auth.js';
 import { getDb } from './_lib/db.js';
-import { teachesStudent } from '../src/services/batchRules.js';
+import { teachesBatch, teachesStudent, studentBatches } from '../src/services/batchRules.js';
 
 // One click never sends more than this many messages.
 export const MAX_MESSAGES = 40;
+// Messages handed to Twilio at the same time, so a full click finishes well inside the server's time limit.
+const PARALLEL = 5;
 
 export function whatsAppAddress(phone) {
   let digits = String(phone || '').replace(/[^\d]/g, '');
@@ -32,8 +34,8 @@ function cleanDate(value) {
 
 export function absenceText(name, dateLabel, subject = '') {
   return subject
-    ? `${name} is not attending today's ${subject} class (${dateLabel}).`
-    : `${name} is not attending today (${dateLabel}).`;
+    ? `Dear parent, ${name} was marked absent from the ${subject} class on ${dateLabel}.`
+    : `Dear parent, ${name} was marked absent on ${dateLabel}.`;
 }
 
 export function inviteText(name, institute) {
@@ -68,19 +70,30 @@ function twilioConfig(env) {
   return { sid, from, auth: Buffer.from(`${sid}:${token}`).toString('base64') };
 }
 
-// buildParams(name) returns the Body or ContentSid fields for one recipient.
+// buildParams(name, item) returns the Body or ContentSid fields for one recipient.
+// An item may carry claim() (resolves false when the parent was already told) and release() (undoes the claim).
 async function sendEach(list, config, buildParams, missingPhone) {
   const sent = [];
   const failed = [];
-  for (const item of list.slice(0, MAX_MESSAGES)) {
+  const skipped = [];
+  const sendOne = async (item) => {
     const name = cleanName(item?.name);
     const to = whatsAppAddress(item?.phone);
     if (!name || !to) {
       failed.push({ name: name || 'Contact', error: missingPhone });
-      continue;
+      return;
     }
-    const params = new URLSearchParams({ From: config.from, To: to, ...buildParams(name) });
+    const tracked = typeof item.claim === 'function';
+    let claimed = false;
     try {
+      if (tracked) {
+        if (!(await item.claim())) {
+          skipped.push(name);
+          return;
+        }
+        claimed = true;
+      }
+      const params = new URLSearchParams({ From: config.from, To: to, ...buildParams(name, item) });
       const upstream = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${config.sid}/Messages.json`, {
         method: 'POST',
         headers: {
@@ -90,23 +103,32 @@ async function sendEach(list, config, buildParams, missingPhone) {
         body: params,
       });
       const payload = await upstream.json().catch(() => ({}));
-      if (upstream.ok) sent.push(name);
-      else failed.push({ name, error: explainTwilioError(payload.message, payload.code) });
+      if (upstream.ok) {
+        sent.push(name);
+        return;
+      }
+      failed.push({ name, error: explainTwilioError(payload.message, payload.code) });
     } catch {
-      failed.push({ name, error: 'Could not reach Twilio.' });
+      failed.push({ name, error: tracked && !claimed ? 'Could not save this alert. Try again.' : 'Could not reach Twilio.' });
     }
-  }
-  return { ok: true, configured: true, sent, failed };
+    // Not sent, so the next click may try this parent again.
+    if (claimed) await item.release().catch(() => {});
+  };
+  const waiting = list.slice(0, MAX_MESSAGES);
+  await Promise.all(Array.from({ length: PARALLEL }, async () => {
+    while (waiting.length) await sendOne(waiting.shift());
+  }));
+  return { ok: true, configured: true, sent, failed, skipped };
 }
 
-export async function sendAbsences(list, date, env = process.env, subject = '') {
+export async function sendAbsences(list, date, env = process.env) {
   const dateLabel = cleanDate(date);
   if (!dateLabel) return { ok: false, error: 'Pick a valid date.' };
   const config = twilioConfig(env);
   if (!config) return { ok: false, configured: false };
-  return sendEach(list, config, (name) => (env.TWILIO_CONTENT_SID
+  return sendEach(list, config, (name, item) => (env.TWILIO_CONTENT_SID
     ? { ContentSid: env.TWILIO_CONTENT_SID, ContentVariables: JSON.stringify({ 1: name, 2: dateLabel }) }
-    : { Body: absenceText(name, dateLabel, cleanName(subject)) }), 'Add a valid parent WhatsApp number.');
+    : { Body: absenceText(name, dateLabel, cleanName(item.subject)) }), 'Add a valid parent WhatsApp number.');
 }
 
 export async function sendInvites(list, institute, env = process.env) {
@@ -125,10 +147,11 @@ export function allowedToSend(req) {
 }
 
 /**
- * The name and saved number of each chosen student the signed-in user may alert, or null if the account is gone.
+ * The chosen students the signed-in user may alert who are marked absent on this date, or null if the account is gone.
+ * With `batchKey` only that batch counts; without it, every batch the user can see.
  * Numbers are read here so they never pass through a teacher's browser.
  */
-export async function absenceRecipients(db, session, ids) {
+export async function absenceRecipients(db, session, ids, date, batchKey = '') {
   let instituteId = session.instituteId;
   let teacher = null;
   if (session.role === 'admin') {
@@ -141,9 +164,56 @@ export async function absenceRecipients(db, session, ids) {
   }
   const keys = [...new Set(ids.map(String))].slice(0, MAX_MESSAGES).map((id) => `${instituteId}:${id}`);
   const students = await db.collection('students').find({ _id: { $in: keys } }).toArray();
+  const [attendance, classes] = await Promise.all([
+    db.collection('attendance').find({ instituteId, date }).toArray(),
+    db.collection('classes').find({ instituteId }).toArray(),
+  ]);
+  const marksOf = new Map(attendance.map((a) => [a.batchKey, a.marks || {}]));
+  // Same rule as the attendance page: the batch's marks, else the older single mark for the day.
+  const markIn = (key, id) => (marksOf.get(key) || marksOf.get('day') || {})[id];
+  const alerts = db.collection('absenceAlerts');
+
   return students
     .filter((s) => !teacher || teachesStudent(teacher, s))
-    .map((s) => ({ name: s.name, phone: s.phone }));
+    .map((s) => {
+      const sections = studentBatches(s);
+      const missed = (sections.length ? sections : [''])
+        .filter((section) => !teacher || teachesBatch(teacher, s.className, section))
+        .map((section) => ({
+          key: `${s.className}||${section}`,
+          subject: classes.find((c) => c.name === s.className)?.timings?.[section]?.subject || '',
+        }))
+        .filter((b) => (!batchKey || b.key === batchKey) && markIn(b.key, s.id) === 'A');
+      const recipient = { name: s.name, phone: s.phone, subject: '', missed: missed.length };
+      let claimedIds = [];
+      // One record per student, batch and day. Inserting it first means two clicks, or two people
+      // clicking at once, cannot message the same parent twice.
+      recipient.claim = async () => {
+        const fresh = [];
+        for (const batch of missed) {
+          const _id = `${instituteId}:${date}:${s.id}:${batch.key}`;
+          try {
+            await alerts.insertOne({ _id, instituteId, date, studentId: s.id, batchKey: batch.key, by: session.role, at: new Date() });
+            claimedIds.push(_id);
+            fresh.push(batch);
+          } catch (err) {
+            if (err.code !== 11000) {
+              await recipient.release().catch(() => {});
+              throw err;
+            }
+          }
+        }
+        // Name the subjects only when every newly reported batch has one.
+        if (fresh.every((b) => b.subject)) recipient.subject = [...new Set(fresh.map((b) => b.subject))].join(', ');
+        return fresh.length > 0;
+      };
+      recipient.release = async () => {
+        await alerts.deleteMany({ _id: { $in: claimedIds } });
+        claimedIds = [];
+      };
+      return recipient;
+    })
+    .filter((r) => r.missed);
 }
 
 export default async function handler(req, res) {
@@ -179,10 +249,18 @@ export default async function handler(req, res) {
     res.status(400).json({ error: 'No students to notify.' });
     return;
   }
+  if (ids.length > MAX_MESSAGES) {
+    res.status(400).json({ error: `Send at most ${MAX_MESSAGES} students at a time.` });
+    return;
+  }
+  if (!cleanDate(body.date)) {
+    res.status(400).json({ error: 'Pick a valid date.' });
+    return;
+  }
   const session = readToken(bearer(req));
   let students;
   try {
-    students = await absenceRecipients(await getDb(), session, ids);
+    students = await absenceRecipients(await getDb(), session, ids, String(body.date), String(body.batchKey || ''));
   } catch {
     res.status(500).json({ error: 'Could not read the student list. Try again.' });
     return;
@@ -192,10 +270,10 @@ export default async function handler(req, res) {
     return;
   }
   if (!students.length) {
-    res.status(403).json({ error: 'You can only notify parents of your own students.' });
+    res.status(400).json({ error: 'None of these students is marked absent in a batch you can see. Reload the page and check attendance.' });
     return;
   }
-  const result = await sendAbsences(students, body.date, process.env, body.subject);
+  const result = await sendAbsences(students, body.date, process.env);
   // Twilio's error text can quote the number, so a teacher gets a plain message instead.
   if (session.role === 'teacher' && result.failed) {
     result.failed = result.failed.map(({ name }) => ({ name, error: 'Could not send this message.' }));

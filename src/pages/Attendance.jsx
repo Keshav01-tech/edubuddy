@@ -32,6 +32,23 @@ function shiftDate(isoString, deltaDays) {
 }
 
 
+// The server takes this many students per request (MAX_MESSAGES in api/whatsapp.js).
+const PER_REQUEST = 40;
+
+const nameList = (names) => (names.length > 4 ? `${names.slice(0, 4).join(', ')} and ${names.length - 4} more` : names.join(', '));
+
+/** One plain line saying who was told and who was not. */
+function describeResult({ sent, skipped, failed }, noPhone) {
+  const parts = [];
+  if (sent.length) parts.push(`Message sent to ${sent.length} parent${sent.length > 1 ? 's' : ''}.`);
+  if (skipped.length) parts.push(`${skipped.length} already told.`);
+  if (failed.length) {
+    parts.push(`Not sent: ${nameList(failed.map((f) => f.name))}. ${[...new Set(failed.map((f) => f.error))].slice(0, 2).join(' ')}`);
+  }
+  if (noPhone.length) parts.push(`No parent number: ${nameList(noPhone.map((s) => s.name))}.`);
+  return parts.join(' ') || 'No message could be sent.';
+}
+
 export default function Attendance() {
   const { signOut } = useAuth();
   const navigate = useNavigate();
@@ -44,7 +61,8 @@ export default function Attendance() {
   const [subjectFilter, setSubjectFilter] = useState('all');
   const [selectedGroup, setSelectedGroup] = useState('');
   const [notice, setNotice] = useState(null);
-  const [sending, setSending] = useState(false);
+  const [dayNotice, setDayNotice] = useState(null);
+  const [sending, setSending] = useState('');
 
   const isToday = date === today;
 
@@ -104,37 +122,46 @@ export default function Attendance() {
     room.markBatch(date, activeGroup.className, activeGroup.section, unmarked.map((s) => s.id), 'P');
   };
 
-  const goTo = (next) => { setDate(next); setNotice(null); };
+  const goTo = (next) => { setDate(next); setNotice(null); setDayNotice(null); };
 
-  const notifyParents = async () => {
-    const withPhone = absent.filter((s) => s.hasPhone);
+  // Tells the parents of these absent students: in one batch, or with no batch in every batch they missed.
+  // The server checks the saved marks and never tells a parent twice about the same class.
+  const sendAlerts = async (list, batch, report) => {
+    const withPhone = list.filter((s) => s.hasPhone);
+    const noPhone = list.filter((s) => !s.hasPhone);
     if (!withPhone.length) {
-      setNotice('No absent student has a phone number.');
+      report('No absent student has a phone number.');
       return;
     }
-    setSending(true);
-    setNotice(null);
+    setSending(batch ? 'batch' : 'day');
+    report(null);
+    const total = { sent: [], skipped: [], failed: [] };
+    let problem = '';
     try {
-      const response = await fetch('/api/whatsapp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
-        body: JSON.stringify({ date, subject: activeGroup.timing.subject || '', studentIds: withPhone.map((s) => s.id) }),
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || result.configured === false) {
-        setNotice(result.error ? `WhatsApp failed: ${result.error}` : 'WhatsApp is not set up yet.');
+      try {
+        await room.saveNow();
+      } catch {
+        report('Attendance is not saved yet, so no message was sent. Check the internet and try again.');
         return;
       }
-      const sent = result.sent || [];
-      const failed = result.failed || [];
-      setNotice(sent.length
-        ? `Message sent to ${sent.length} parent${sent.length > 1 ? 's' : ''}.${failed.length ? ` ${failed.length} failed.` : ''}`
-        : 'No message could be sent.');
+      for (let i = 0; i < withPhone.length && !problem; i += PER_REQUEST) {
+        const response = await fetch('/api/whatsapp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
+          body: JSON.stringify({ date, batchKey: batch, studentIds: withPhone.slice(i, i + PER_REQUEST).map((s) => s.id) }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (result.configured === false) problem = 'WhatsApp is not set up yet.';
+        else if (!response.ok) problem = `WhatsApp failed: ${result.error || 'please try again.'}`;
+        else ['sent', 'skipped', 'failed'].forEach((k) => total[k].push(...(result[k] || [])));
+      }
     } catch {
-      setNotice('WhatsApp is not available right now.');
+      problem = 'WhatsApp is not available right now.';
     } finally {
-      setSending(false);
+      setSending('');
     }
+    const done = total.sent.length + total.skipped.length + total.failed.length > 0;
+    report([done || !problem ? describeResult(total, noPhone) : '', problem].filter(Boolean).join(' '));
   };
 
   const [query, setQuery] = useState('');
@@ -164,6 +191,8 @@ export default function Attendance() {
     return total ? Math.round((here / total) * 100) : null;
   };
   const absentIn = (g) => room.students.filter((s) => inBatch(s, g.className, g.section) && markOn(date, g.id, s.id) === 'A').length;
+  // Every absent student of the day, each once, across all batches this person can see.
+  const absentToday = room.students.filter((s) => groups.some((g) => inBatch(s, g.className, g.section) && markOn(date, g.id, s.id) === 'A'));
   const term = query.trim().toLowerCase();
   const shown = term ? students.filter((s) => s.name.toLowerCase().includes(term)) : students;
   const allPresent = () => room.markBatch(date, activeGroup.className, activeGroup.section, students.map((s) => s.id), 'P');
@@ -175,12 +204,12 @@ export default function Attendance() {
   const notifyButton = (full) => (
     <button
       type="button"
-      onClick={notifyParents}
-      disabled={sending || !absent.length}
+      onClick={() => sendAlerts(absent, activeGroup.id, setNotice)}
+      disabled={!!sending || !absent.length}
       className={`${full ? 'w-full h-12 shadow-lg' : 'h-10 px-4 text-sm'} rounded-xl bg-[#005a9c] hover:bg-[#1b365d] text-white font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-40 whitespace-nowrap`}
     >
       <Send className="w-4 h-4" />
-      {sending ? 'Sending…' : absent.length ? `Tell ${absent.length} absent parent${absent.length === 1 ? '' : 's'}` : 'No absent students'}
+      {sending === 'batch' ? 'Sending…' : absent.length ? `Tell ${absent.length} absent parent${absent.length === 1 ? '' : 's'}` : 'No absent students'}
     </button>
   );
 
@@ -275,6 +304,32 @@ export default function Attendance() {
                 />
               </div>
             </div>
+
+            {/* One click for the whole day, whichever batch is open. */}
+            {(absentToday.length > 0 || dayNotice) && (
+              <section className="mb-4 bg-white rounded-3xl shadow-card p-4" aria-label="Absent in all batches">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <p className="text-sm text-neutral-600">
+                    <strong className="font-semibold text-rose-600">{absentToday.length}</strong> absent across all batches {isToday ? 'today' : `on ${formatDisplayDate(date)}`}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => sendAlerts(absentToday, '', setDayNotice)}
+                    disabled={!!sending || !absentToday.length}
+                    className="h-11 sm:h-10 px-4 rounded-xl bg-[#17784a] hover:bg-[#125f3a] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-40 whitespace-nowrap"
+                  >
+                    <Send className="w-4 h-4" />
+                    {sending === 'day' ? 'Sending…' : 'WhatsApp all absent parents'}
+                  </button>
+                </div>
+                {dayNotice && (
+                  <div role="status" className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-neutral-900 text-white text-sm px-4 py-2.5">
+                    <span>{dayNotice}</span>
+                    <button type="button" onClick={() => setDayNotice(null)} aria-label="Close" className="shrink-0"><X className="w-4 h-4" /></button>
+                  </div>
+                )}
+              </section>
+            )}
 
             {!active ? (
               <div className="bg-white rounded-3xl p-10 text-center shadow-card">

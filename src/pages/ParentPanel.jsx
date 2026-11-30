@@ -4,6 +4,7 @@ import { LogOut, ClipboardList, ListChecks, CalendarDays, Wallet, BookOpen, File
 import { useAuth } from '../context/AuthContext';
 import { callDb } from '../services/cloud';
 import { formatMoney, formatDate } from '../services/classroom';
+import { NotePdfButton } from '../components/NotePdfButton';
 import { openNoteFile, formatSize } from '../services/notes';
 import { ParentQuizzes } from '../components/ParentQuizzes';
 import { NoteContent } from '../components/NoteContent';
@@ -201,7 +202,7 @@ function Fees({ child }) {
   );
 }
 
-function Notes({ notes }) {
+function Notes({ notes, institute }) {
   const { t } = useT();
   const [error, setError] = useState('');
   if (!notes.length) return <p className="text-sm text-neutral-500">{t('No notes shared yet.')}</p>;
@@ -218,8 +219,9 @@ function Notes({ notes }) {
                 <span className="block font-semibold text-neutral-900">{n.title}</span>
                 <span className="block text-xs text-neutral-500">{[n.subject, formatDate(String(n.createdAt).slice(0, 10)), n.createdByName].filter(Boolean).join(' · ')}</span>
                 {n.text && <span className="mt-1 block whitespace-pre-line text-sm text-neutral-700">{n.text}</span>}
-                {n.content && <NoteContent text={n.content} />}
-                <span className="mt-2 flex flex-wrap gap-2">
+                {n.content && !n.fileName && <NoteContent text={n.content} />}
+                <span className="mt-2 flex flex-wrap items-center gap-2">
+                  {n.content && !n.fileName && <NotePdfButton note={n} institute={institute} />}
                   {n.fileName && (
                     <button type="button" onClick={() => openNoteFile(n).catch((err) => setError(err.message))} className="h-9 rounded-lg bg-neutral-100 px-3 text-xs font-semibold text-neutral-800 hover:bg-neutral-200">
                       {n.fileType === 'application/pdf' ? t('Open PDF') : t('Open photo')} · {formatSize(n.fileSize)}
@@ -326,7 +328,7 @@ export default function ParentPanel() {
             </Card>
             <Card icon={CalendarDays} title={t('Attendance')}><Attendance key={child.id} entries={child.attendance} /></Card>
             <Card icon={Wallet} title={t('Fees')}><Fees child={child} /></Card>
-            <Card icon={BookOpen} title={t('Notes')}><Notes notes={notes} /></Card>
+            <Card icon={BookOpen} title={t('Notes')}><Notes notes={notes} institute={data?.institute} /></Card>
           </>
         )}
       </main>

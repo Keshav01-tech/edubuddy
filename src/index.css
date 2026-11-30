@@ -240,6 +240,43 @@ html[lang="hi"] body { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans',
   padding: 12mm 14mm 14mm;
 }
 
+/* The institute's letterhead and watermark, on test papers and notes. */
+.lh { position: relative; margin-bottom: 18px; font-family: Arial, "Liberation Sans", "Noto Sans Devanagari", sans-serif; color: #000; }
+.lh-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 6px 10px; }
+.lh-brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.lh-logo { height: 68px; width: auto; max-width: 150px; object-fit: contain; flex: none; }
+.lh-badge { display: flex; align-items: center; justify-content: center; width: 68px; height: 68px; flex: none; border-radius: 50%; background: #000; color: #f5a81c; font-size: 22px; font-weight: 700; line-height: 1; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.lh-badge-small { font-size: 17px; }
+.lh-name { font-size: 31px; font-weight: 700; line-height: 1.15; letter-spacing: 6px; min-width: 0; overflow-wrap: break-word; }
+.lh-name-long { font-size: 21px; letter-spacing: 1.5px; }
+.lh-side { display: flex; flex-direction: column; gap: 9px; flex: none; font-size: 13px; line-height: 1.4; white-space: nowrap; }
+.lh-blank { display: inline-block; width: 58px; border-bottom: 1px solid #000; }
+.lh-blank-long { width: 160px; }  .lh-gap { margin-right: 12px; }
+.np-point:has(.katex-display) .np-dot { margin-top: 28px; }
+.lh-rule { height: 6px; background: #f5a81c; border-bottom: 2px solid #000; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.lh-watermark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; max-height: 297mm; overflow: hidden; pointer-events: none; }
+.lh-watermark span { transform: rotate(38deg); white-space: nowrap; font-family: Arial, "Liberation Sans", "Noto Sans Devanagari", sans-serif; font-weight: 700; color: #f3f3f3; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.sheet { position: relative; }
+.sheet > :not(.lh-watermark) { position: relative; }
+
+/* A note as A4 pages, drawn off screen while its PDF is made. */
+.np-host { position: fixed; left: -10000px; top: 0; width: 794px; pointer-events: none; }
+.np-page { position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: 794px; height: 1123px; padding: 34px 40px 26px; overflow: hidden; background: #fff; color: #111; font-family: "Times New Roman", Times, "Liberation Serif", "Noto Serif Devanagari", serif; font-size: 16px; line-height: 1.5; }
+.np-page > :not(.lh-watermark) { position: relative; }
+.np-page .lh { flex: none; }
+.np-page .lh-side { align-items: flex-end; gap: 4px; max-width: 220px; text-align: right; white-space: normal; }
+.np-body { flex: 1; min-height: 0; padding: 0 36px; }
+.np-title { margin: 0; padding: 2px 0 14px; text-align: center; font-size: 22px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.np-unit { padding-bottom: 7px; overflow-wrap: anywhere; }
+.np-heading { padding: 9px 0 6px; font-size: 18px; font-weight: 700; }
+.np-point { display: flex; gap: 10px; padding-left: 8px; }
+.np-point-more { padding-left: 23px; }
+.np-point .np-text { flex: 1; min-width: 0; }
+.np-dot { flex: none; width: 5px; height: 5px; margin-top: 10px; border-radius: 50%; background: #111; }
+.np-photo { text-align: center; }
+.np-photo img { display: inline-block; max-width: none; }
+.np-foot { flex: none; display: flex; justify-content: space-between; gap: 16px; margin-top: 10px; padding-top: 7px; border-top: 1px solid #ccc; font-family: Arial, "Liberation Sans", "Noto Sans Devanagari", sans-serif; font-size: 11px; color: #444; }
+
 .exam-head { text-align: center; padding-bottom: 0.35rem; }
 
 .exam-top {
@@ -459,6 +496,12 @@ html[lang="hi"] body { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans',
     align-items: flex-start;
   }
 
+  .sheet-screen .lh-row { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .sheet-screen .lh-name { font-size: 22px; letter-spacing: 3px; }
+  .sheet-screen .lh-name-long { font-size: 17px; letter-spacing: 0.5px; }
+  .sheet-screen .lh-badge, .sheet-screen .lh-logo { height: 52px; }
+  .sheet-screen .lh-badge { width: 52px; font-size: 17px; }
+  .sheet-screen .lh-watermark span { font-size: min(11cqi, 40px) !important; }
   .sheet-screen .q { margin-bottom: 1.05rem; }
 }
 
@@ -506,6 +549,9 @@ html[lang="hi"] body { font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans',
 
   body:has(.sheet-print-slot) main { max-width: none !important; margin: 0 !important; padding: 0 !important; }
   body:has(.sheet-print-slot) .min-h-screen { min-height: 0 !important; background: #fff !important; }
+
+  /* Fixed while printing, so the watermark is on every page. */
+  .sheet-a4 .lh-watermark { position: fixed; max-height: none; }
 
   body:has(.receipt-print) * { visibility: hidden !important; }
   body:has(.receipt-print) .receipt-print,

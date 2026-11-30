@@ -292,6 +292,20 @@ function createStore(signedIn) {
     subscribe: (listener) => { listeners.add(listener); return () => listeners.delete(listener); },
     get: () => snapshot,
     update,
+    // Sends what is waiting now and resolves once it is in the database; throws when it could not be saved.
+    saveNow: async () => {
+      if (status.loading) throw new Error('Still loading.');
+      while (sending || pending.size || pendingInstitute) {
+        if (disposed) throw new Error('Signed out.');
+        if (sending) {
+          await new Promise((resolve) => { setTimeout(resolve, 50); });
+        } else {
+          clearTimeout(timer);
+          await flush();
+        }
+        if (!sending && status.sync === 'error') throw new Error(status.error);
+      }
+    },
     retry: () => {
       if (loadFailed) { loadNow(); return; }
       if (status.sync === 'error' && !status.loading) { setStatus({ sync: 'saving' }); flush(); }
@@ -422,6 +436,7 @@ export function useClassroom() {
     syncState: snap.sync,
     syncError: snap.error,
     retrySync: store.retry,
+    saveNow: store.saveNow,
     isTeacher,
     isReceptionist,
     teacher,

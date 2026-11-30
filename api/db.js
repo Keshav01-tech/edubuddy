@@ -754,7 +754,7 @@ async function parentLoad(db, session) {
     children: kids,
     notes: notes
       .filter((n) => children.some((c) => reaches(c, n.className, n.section)))
-      .map((n) => ({ ...strip(n), forChildren: children.filter((c) => reaches(c, n.className, n.section)).map((c) => c.id) })),
+      .map((n) => ({ ...forParent(n), forChildren: children.filter((c) => reaches(c, n.className, n.section)).map((c) => c.id) })),
   };
 }
 
@@ -770,6 +770,12 @@ const teacherSeesNote = (teacher, n) => (teacher.assignments || []).some(
   (a) => a.className === n.className && (!n.section || !a.section || a.section === n.section),
 );
 
+// Parents get a note as its PDF, so the text it was made from is not sent to them as well.
+const forParent = (n) => {
+  const { content, ...rest } = strip(n);
+  return n.fileName ? rest : { ...rest, content };
+};
+
 async function notesAction(db, session, action, body) {
   const col = db.collection('notes');
   const files = db.collection('noteFiles');
@@ -780,7 +786,7 @@ async function notesAction(db, session, action, body) {
 
   if (action === 'notes.list') {
     const all = await col.find({ instituteId }).sort({ createdAt: -1 }).toArray();
-    return { notes: all.filter(sees).map(strip) };
+    return { notes: all.filter(sees).map(role === 'parent' ? forParent : strip) };
   }
 
   if (action === 'notes.file') {

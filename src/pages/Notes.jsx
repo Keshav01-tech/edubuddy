@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Upload, FileText, Link2, Trash2, CheckCircle2, Image as ImageIcon, RotateCcw, Send, Sparkles } from 'lucide-react';
 import { ChapterChoice, useChapterChoice } from '../components/ChapterChoice';
 import { NoteBlocks, NoteContent } from '../components/NoteContent';
+import { Letterhead } from '../components/Letterhead';
+import { NotePdfButton } from '../components/NotePdfButton';
+import { instituteOf } from '../services/brand';
 import { noteTextFrom, MAX_NOTE_CONTENT } from '../services/noteText';
 import { useAuth } from '../context/AuthContext';
 import { AppHeader } from '../components/AppHeader';
@@ -35,7 +38,7 @@ function Segmented({ value, onChange, options, label }) {
 }
 
 /** Step two: the teacher reads the AI notes, fixes anything, and shares them with the batch. */
-function ReviewNotes({ draft, setDraft, batchLabel, busy, generating, onShare, onRegenerate, onBack }) {
+function ReviewNotes({ draft, setDraft, note, institute, batchLabel, busy, generating, onShare, onRegenerate, onBack }) {
   const { t } = useT();
   const [view, setView] = useState('preview');
   return (
@@ -62,6 +65,7 @@ function ReviewNotes({ draft, setDraft, batchLabel, busy, generating, onShare, o
       </div>
       {view === 'preview' ? (
         <div className="max-h-[60dvh] overflow-y-auto rounded-2xl bg-neutral-50 p-4 sm:p-6 text-[15px] leading-relaxed text-neutral-800">
+          <Letterhead institute={institute} />
           <NoteBlocks text={draft.content} />
         </div>
       ) : (
@@ -81,8 +85,10 @@ function ReviewNotes({ draft, setDraft, batchLabel, busy, generating, onShare, o
         <button type="button" onClick={onRegenerate} disabled={generating || busy} className="h-12 px-4 rounded-xl text-sm font-semibold text-neutral-700 ring-1 ring-neutral-200 hover:bg-neutral-50 inline-flex items-center justify-center gap-2 disabled:opacity-50">
           {generating ? <Spinner size="sm" /> : <RotateCcw className="w-4 h-4" />} {t(generating ? 'Writing notes…' : 'Generate again')}
         </button>
+        <NotePdfButton note={note} institute={institute} disabled={busy || generating || !draft.title.trim() || !draft.content.trim()}
+          className="h-12 px-4 sm:ml-auto rounded-xl text-sm font-semibold text-neutral-700 ring-1 ring-neutral-200 hover:bg-neutral-50" />
         <button type="button" onClick={onShare} disabled={busy || generating || !draft.title.trim() || !draft.content.trim()} className={`${primary} px-6`}>
-          {busy ? <><Spinner size="sm" /> {t('Sharing…')}</> : <><Send className="w-4 h-4" /> {t('Share with batch')}</>}
+          {busy ? <><Spinner size="sm" /> {t('Sharing…')}</> : <><Send className="w-4 h-4" /> {t('Share PDF with batch')}</>}
         </button>
       </div>
     </section>
@@ -94,6 +100,7 @@ export default function Notes() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const room = useClassroom();
+  const institute = instituteOf(room);
   const isAdmin = user?.role === 'admin';
 
   // The admin may share with a whole class as well as with one batch; a teacher shares with their own batches.
@@ -153,11 +160,19 @@ export default function Notes() {
     setDone(`"${note.title}" is shared with ${noteBatchLabel(note)}.`);
   };
 
+  // Every note goes out as a PDF with the institute's letterhead.
+  const toPdf = async (note) => {
+    const { notesPdfFile } = await import('../services/notesPdf');
+    return notesPdfFile({ className, section, ...note }, institute);
+  };
+
   const shareDraft = async () => {
     setError(''); setDone('');
     setBusy(true);
     try {
-      shared(await saveNote({ className, section, title: draft.title.trim(), subject: draft.subject, content: draft.content.trim() }));
+      const note = { title: draft.title.trim(), subject: draft.subject, content: draft.content.trim() };
+      const pdf = await toPdf(note);
+      shared(await saveNote({ className, section, ...note, fileName: pdf.fileName }, pdf.data));
       setDraft(null);
     } catch (err) {
       setError(err.message);
@@ -173,9 +188,17 @@ export default function Notes() {
     if (!file && !upload.link.trim() && !upload.text.trim()) { setError('Attach a file, add a link or write a few lines.'); return; }
     setBusy(true);
     try {
-      const data = await readNoteFile(file);
+      let data = await readNoteFile(file);
+      let fileName = file?.name || '';
+      const message = upload.text.trim();
+      // Photos and typed notes become a PDF; a PDF the teacher chose is sent as it is.
+      if (file ? file.type !== 'application/pdf' : message && !upload.link.trim()) {
+        const pdf = await toPdf({ title: upload.title.trim(), subject: subjectOf.trim(), content: message, photo: file ? data : '' });
+        data = pdf.data;
+        fileName = pdf.fileName;
+      }
       shared(await saveNote({
-        className, section, title: upload.title.trim(), subject: subjectOf.trim(), text: upload.text.trim(), link: upload.link.trim(), fileName: file?.name || '',
+        className, section, title: upload.title.trim(), subject: subjectOf.trim(), text: message, link: upload.link.trim(), fileName,
       }, data || undefined));
       setUpload({ title: '', text: '', link: '' });
       setFile(null);
@@ -218,7 +241,7 @@ export default function Notes() {
         ) : draft ? (
           <div className="space-y-3">
             {messages}
-            <ReviewNotes draft={draft} setDraft={setDraft} batchLabel={batchLabel} busy={busy} generating={generating} onShare={shareDraft} onRegenerate={generate} onBack={leaveDraft} />
+            <ReviewNotes draft={draft} setDraft={setDraft} note={{ ...draft, title: draft.title.trim(), className, section }} institute={institute} batchLabel={batchLabel} busy={busy} generating={generating} onShare={shareDraft} onRegenerate={generate} onBack={leaveDraft} />
           </div>
         ) : (
           <div className="grid gap-5 lg:grid-cols-[minmax(0,460px)_1fr] items-start">
@@ -282,7 +305,7 @@ export default function Notes() {
               ) : (
                 <ul className="divide-y divide-neutral-100 border-t border-neutral-100">
                   {notes.map((n) => {
-                    const Icon = n.content ? Sparkles : n.fileType?.startsWith('image/') ? ImageIcon : n.fileName ? FileText : n.link ? Link2 : BookOpen;
+                    const Icon = n.content && !n.fileName ? Sparkles : n.fileType?.startsWith('image/') ? ImageIcon : n.fileName ? FileText : n.link ? Link2 : BookOpen;
                     return (
                       <li key={n.id} className="flex items-start gap-3 px-4 sm:px-5 py-3.5">
                         <span className="h-10 w-10 shrink-0 grid place-items-center rounded-xl bg-[#eef3ff] text-[#005a9c]"><Icon className="w-5 h-5" /></span>
@@ -291,7 +314,8 @@ export default function Notes() {
                           <span className="block text-xs text-neutral-500">{[noteBatchLabel(n), n.subject, formatDate(String(n.createdAt).slice(0, 10)), n.createdByName].filter(Boolean).join(' · ')}</span>
                           {n.text && <span className="mt-1 block text-sm text-neutral-700">{n.text}</span>}
                           {n.content && <NoteContent text={n.content} />}
-                          <span className="mt-2 flex flex-wrap gap-2">
+                          <span className="mt-2 flex flex-wrap items-center gap-2">
+                            {n.content && !n.fileName && <NotePdfButton note={n} institute={institute} />}
                             {n.fileName && <button type="button" onClick={() => open(n)} className="h-9 px-3 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-xs font-semibold text-neutral-800">Open {n.fileType === 'application/pdf' ? 'PDF' : 'photo'} · {formatSize(n.fileSize)}</button>}
                             {n.link && <a href={n.link} target="_blank" rel="noopener noreferrer" className="h-9 px-3 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-xs font-semibold text-neutral-800 inline-flex items-center">Open link</a>}
                           </span>

@@ -9,6 +9,9 @@ import { MathText } from '../components/MathText';
 import { GraphFigure } from '../components/GraphFigure';
 import { withNeededFigures } from '../components/plotMath';
 import { isMathematics } from '../services/openai';
+import { Letterhead, Watermark } from '../components/Letterhead';
+import { useClassroom } from '../services/classroom';
+import { brandOf, instituteOf } from '../services/brand';
 
 const SECTION = {
   mcq: 'Multiple choice questions',
@@ -32,6 +35,7 @@ const SHEET_HI = {
   Answer: 'उत्तर',
   'Model answer': 'आदर्श उत्तर',
   Name: 'नाम',
+  'Roll No.': 'अनुक्रमांक',
   Class: 'कक्षा',
   Date: 'दिनांक',
   'Max. Marks': 'पूर्णांक',
@@ -158,7 +162,7 @@ function RuledLines({ count }) {
   );
 }
 
-export function TestSheet({ form, session, paper, variant = 'screen' }) {
+export function TestSheet({ form, session, paper, institute, variant = 'screen' }) {
   const sheetRef = useRef(null);
   useEffect(() => {
     if (variant !== 'a4') return undefined;
@@ -193,6 +197,15 @@ export function TestSheet({ form, session, paper, variant = 'screen' }) {
       lang={lang === 'hi' ? 'hi' : 'en'}
       className={`sheet ${variant === 'a4' ? 'sheet-a4' : 'sheet-screen'}${math ? ' sheet-exam' : ''}${lang !== 'en' ? ' sheet-hindi' : ''}`}
     >
+      <Watermark institute={institute} />
+      <Letterhead institute={institute}>
+        {!answers && (
+          <>
+            <span>{w('Name')}: <i className="lh-blank lh-blank-long" /></span>
+            <span>{w('Roll No.')}: <i className="lh-blank lh-gap" />{w('Date')}: <i className="lh-blank" /></span>
+          </>
+        )}
+      </Letterhead>
       <header className="exam-head">
         <div className="exam-top">
           <span>{w('Time')}: {formatDuration(session?.total_marks || total)}</span>
@@ -203,7 +216,7 @@ export function TestSheet({ form, session, paper, variant = 'screen' }) {
         <h1 className="exam-chapter">{session?.chapter_name || 'Test'}</h1>
       </header>
 
-      {worksheet && (
+      {worksheet && !brandOf(institute) && (
         <div className="sheet-blanks">
           <span>{w('Name')} ______________________________</span>
           <span>{w('Class')} __________</span>
@@ -273,6 +286,7 @@ export function TestSheet({ form, session, paper, variant = 'screen' }) {
 export default function TestPage() {
   const { sessions, activeSession, selectSession, questions, generating, generateError, generateTest, setPaperLanguage, translating } = useStudy();
   const [searchParams] = useSearchParams();
+  const institute = instituteOf(useClassroom());
   const navigate = useNavigate();
   const id = searchParams.get('id');
   const [form, setForm] = useState('questions');
@@ -408,10 +422,10 @@ export default function TestPage() {
               </button>
             </div>
             <div className="sheet-screen-wrap">
-              <TestSheet form={form} session={sess} paper={paper} variant="screen" />
+              <TestSheet form={form} session={sess} paper={paper} institute={institute} variant="screen" />
             </div>
             <div className="sheet-print-slot" aria-hidden="true">
-              <TestSheet form={form} session={sess} paper={paper} variant="a4" />
+              <TestSheet form={form} session={sess} paper={paper} institute={institute} variant="a4" />
             </div>
           </>
         )}
