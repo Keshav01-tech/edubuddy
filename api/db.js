@@ -19,6 +19,7 @@ import { getDb, isConfigured } from './_lib/db.js';
 import { hashPassword, verifyPassword, sha256, signToken, readToken, bearer } from './_lib/auth.js';
 import { SUPER_ADMIN } from '../src/services/admins.js';
 import { teachesBatch, teachesStudent, studentBatches, batchFee, monthlyFee, cleanBatchFees, feeStatus } from '../src/services/batchRules.js';
+import { isLopsided, mixedOrders, seeded } from '../src/services/mcqOrder.js';
 
 const clean = (value) => String(value || '').trim().toLowerCase();
 const today = () => new Date().toISOString().slice(0, 10);
@@ -736,12 +737,13 @@ async function parentLoad(db, session) {
         feeStatus(child, payments.filter((p) => p.studentId === child.id).reduce((sum, p) => sum + (Number(p.amount) || 0), 0), today()),
       ),
       attendance: days, tests: marks,
-      // Questions only: the correct answers stay on the server until the quiz is submitted.
+      // Questions only: correct answers are for teachers and the admin and are never sent to parents.
       quizzes: quizzes.filter((q) => reaches(child, q.className, q.section)).map((q) => {
         const attempt = quizAttempts.find((a) => a.quizId === q.id && a.studentId === child.id);
+        const orders = quizOrders(q);
         return {
-          id: q.id, title: q.title, subject: q.subject, createdByName: q.createdByName, createdAt: q.createdAt,
-          questions: q.questions.map(({ question, options }) => ({ question, options })),
+          id: orders ? q.id + MIXED : q.id, title: q.title, subject: q.subject, createdByName: q.createdByName, createdAt: q.createdAt,
+          questions: q.questions.map(({ question, options }, i) => ({ question, options: orders ? orders[i].map((o) => options[o]) : options })),
           attempt: attempt ? { best: attempt.best, last: attempt.last, attempts: attempt.attempts } : null,
         };
       }),
@@ -853,6 +855,14 @@ async function notesAction(db, session, action, body) {
 
 const MAX_QUIZ_QUESTIONS = 50;
 
+// Quizzes saved before options were mixed have the same correct letter throughout. A parent sees those with the
+// options mixed, always in the same order, under an id ending in "~m", so the answers sent back can be matched
+// to the saved order. The quiz itself is not changed.
+const MIXED = '~m';
+const quizOrders = (quiz) => (isLopsided(quiz.questions.map((q) => q.answer))
+  ? mixedOrders(quiz.questions.map((q) => ({ ...q, text: q.question })), seeded(quiz.id))
+  : null);
+
 function cleanQuizQuestions(list) {
   if (!Array.isArray(list) || !list.length) throw new HttpError(400, 'Add at least one question.');
   if (list.length > MAX_QUIZ_QUESTIONS) throw new HttpError(400, `A quiz can have up to ${MAX_QUIZ_QUESTIONS} questions.`);
@@ -876,13 +886,17 @@ async function quizzesAction(db, session, action, body) {
   if (action === 'quizzes.submit') {
     if (role !== 'parent') throw new HttpError(403, 'Only a parent can submit a quiz for their child.');
     const child = session.children.find((c) => c.id === String(body.studentId || ''));
-    const quiz = await col.findOne({ _id: docId(instituteId, String(body.quizId || '')) });
+    const shownId = String(body.quizId || '');
+    const mixed = shownId.endsWith(MIXED);
+    const quiz = await col.findOne({ _id: docId(instituteId, mixed ? shownId.slice(0, -MIXED.length) : shownId) });
     if (!child || !quiz || !reaches(child, quiz.className, quiz.section)) throw new HttpError(404, 'This quiz is not available.');
     const answers = Array.isArray(body.answers) ? body.answers : [];
     if (answers.length !== quiz.questions.length || answers.some((a) => !Number.isInteger(a) || a < 0 || a > 3)) {
       throw new HttpError(400, 'Answer every question before submitting.');
     }
-    const score = quiz.questions.filter((q, i) => q.answer === answers[i]).length;
+    const orders = mixed ? quizOrders(quiz) : null;
+    const correct = quiz.questions.map((q, i) => (orders ? orders[i].indexOf(q.answer) : q.answer));
+    const score = correct.filter((a, i) => a === answers[i]).length;
     await attempts.updateOne(
       { _id: `${instituteId}:${quiz.id}:${child.id}` },
       {
@@ -892,7 +906,9 @@ async function quizzesAction(db, session, action, body) {
       },
       { upsert: true },
     );
-    return { score, total: quiz.questions.length, correct: quiz.questions.map((q) => q.answer) };
+    // Only the score. Which questions were right is not sent either, as that would give the answers away.
+    // The empty list keeps pages opened before this change from failing.
+    return { score, total: quiz.questions.length, correct: [] };
   }
 
   if (!['admin', 'teacher'].includes(role)) throw new HttpError(403, 'Quizzes are created by teachers and the admin.');

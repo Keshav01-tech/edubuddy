@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Send, Users, X, Search, CheckCheck } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Send, Users, X, Search, Check, CheckCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { AppHeader } from '../components/AppHeader';
 import { useClassroom, todayISO } from '../services/classroom';
 import { getToken } from '../services/cloud';
 import { Picker } from '../components/ui';
+import { WhatsAppLink } from '../components/WhatsAppLink';
+import { absenceMessage } from '../services/absenceMessage';
 import { inBatch, batchKey, describeTime, describeDays, studentBatchDetails, narrowBatches } from '../services/teachers';
 
 export { StudentForm, PdfImport } from './Students';
@@ -97,11 +99,14 @@ export default function Attendance() {
     .filter((s) => inBatch(s, activeGroup.className, activeGroup.section))
     .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 
-  const absent = students.filter((s) => marks[s.id] === 'A');
-  const present = students.filter((s) => marks[s.id] === 'P');
+  // Today everyone counts as present until marked absent. Past days show only what was recorded.
+  const statusOf = (id) => marks[id] || (isToday ? 'P' : undefined);
+  const absent = students.filter((s) => statusOf(s.id) === 'A');
+  const present = students.filter((s) => statusOf(s.id) === 'P');
 
-  // For a teacher taking the class, everyone starts Present today; tap a name to mark that student Absent.
-  // An admin may only be looking, so opening the page never marks anyone for them.
+  // For a teacher taking the class, that default is saved at once; tap a name to mark that student Absent.
+  // An admin may only be looking, and a save replaces the batch's marks for the day, so for them the default
+  // is only shown. It is saved with their first change or the Save button.
   const unmarked = students.filter((s) => !marks[s.id]);
   const unmarkedKey = unmarked.map((s) => s.id).join(',');
   useEffect(() => {
@@ -114,9 +119,12 @@ export default function Attendance() {
     // Copy any older day-level marks into this batch first, so the rest of the roll is kept.
     const others = students.filter((s) => s.id !== student.id && marks[s.id]);
     if (!batchMarks) others.forEach((s) => room.markBatch(date, activeGroup.className, activeGroup.section, [s.id], marks[s.id]));
+    // Everyone shown as present by default is recorded along with this change.
+    const defaults = isToday ? unmarked.filter((s) => s.id !== student.id).map((s) => s.id) : [];
+    if (defaults.length) room.markBatch(date, activeGroup.className, activeGroup.section, defaults, 'P');
     room.markBatch(date, activeGroup.className, activeGroup.section, [student.id], status);
   };
-  const toggle = (student) => setMark(student, marks[student.id] === 'A' ? 'P' : 'A');
+  const toggle = (student) => setMark(student, statusOf(student.id) === 'A' ? 'P' : 'A');
   const markRestPresent = () => {
     if (!batchMarks) students.filter((s) => marks[s.id]).forEach((s) => room.markBatch(date, activeGroup.className, activeGroup.section, [s.id], marks[s.id]));
     room.markBatch(date, activeGroup.className, activeGroup.section, unmarked.map((s) => s.id), 'P');
@@ -200,6 +208,12 @@ export default function Attendance() {
   const pickBatch = (id) => { setSelectedGroup(id); setNotice(null); setQuery(''); };
   const pickClass = (value) => { setClassFilter(value); setSubjectFilter('all'); pickBatch(''); };
   const pickSubject = (value) => { setSubjectFilter(value); pickBatch(''); };
+
+  // Opens WhatsApp with the message typed. Teachers never receive parent numbers, so only the admin has it.
+  const absenceLink = (student, className) => (
+    <WhatsAppLink student={student} className={className} label={`WhatsApp absence message for ${student.name}`}
+      text={absenceMessage({ student, subject: activeGroup.timing.subject, date, isToday, institute: room.school })} />
+  );
 
   const notifyButton = (full) => (
     <button
@@ -344,12 +358,12 @@ export default function Attendance() {
                 <strong className="font-semibold text-neutral-900">{present.length}</strong> present
                 {' · '}
                 <strong className={`font-semibold ${absent.length ? 'text-rose-600' : 'text-neutral-900'}`}>{absent.length}</strong> absent
-                {unmarked.length > 0 && <> · <strong className="font-semibold text-neutral-900">{unmarked.length}</strong> not marked</>}
+                {!isToday && unmarked.length > 0 && <> · <strong className="font-semibold text-neutral-900">{unmarked.length}</strong> not marked</>}
                 <span className="text-neutral-400"> · tap a name to mark absent</span>
               </p>
               {unmarked.length > 0 && (
                 <button type="button" onClick={markRestPresent} className="mb-3 h-10 px-4 rounded-xl bg-white shadow-card text-sm font-semibold text-neutral-800 inline-flex items-center gap-1.5">
-                  <CheckCheck className="w-4 h-4" /> Mark remaining present
+                  <CheckCheck className="w-4 h-4" /> {isToday ? 'Save attendance' : 'Mark remaining present'}
                 </button>
               )}
               {students.length === 0 ? (
@@ -357,7 +371,7 @@ export default function Attendance() {
               ) : (
                 <ul className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                   {students.map((student, index) => {
-                    const status = marks[student.id];
+                    const status = statusOf(student.id);
                     return (
                       <li key={student.id}>
                         <button type="button" onClick={() => toggle(student)} aria-pressed={status === 'A'}
@@ -366,12 +380,26 @@ export default function Attendance() {
                           }`}
                           title={status === 'A' ? 'Absent. Tap to mark present.' : 'Tap to mark absent.'}>
                           <span className={`shrink-0 text-xs tabular-nums ${status === 'A' ? 'text-white/80' : 'text-neutral-400'}`}>{index + 1}.</span>
-                          <span className="min-w-0 line-clamp-2">{student.name}</span>
+                          <span className="min-w-0 flex-1 line-clamp-2">{student.name}</span>
+                          {status === 'P' && <Check className="w-4 h-4 shrink-0 text-[#17784a]" strokeWidth={3} aria-label="Present" />}
                         </button>
                       </li>
                     );
                   })}
                 </ul>
+              )}
+              {!room.isTeacher && absent.length > 0 && (
+                <section className="mt-4 rounded-2xl bg-white shadow-card overflow-hidden" aria-label="Absent students">
+                  <h2 className="px-4 pt-3 pb-2 text-sm font-semibold text-neutral-900">Absent students</h2>
+                  <ul className="divide-y divide-neutral-100 border-t border-neutral-100">
+                    {absent.map((student) => (
+                      <li key={student.id} className="flex items-center gap-3 pl-4 pr-2 py-1.5">
+                        <span className="min-w-0 flex-1 truncate text-sm font-medium text-neutral-900">{student.name}</span>
+                        {absenceLink(student, 'h-11 w-11')}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               )}
             </div>
 
@@ -410,9 +438,16 @@ export default function Attendance() {
                   <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search student" aria-label="Search student"
                     className="w-full h-9 pl-9 pr-3 text-sm bg-white rounded-lg ring-1 ring-neutral-200 focus:outline-none focus:ring-2 focus:ring-brand-400" />
                 </div>
-                <p className="text-xs text-neutral-500">{room.isTeacher ? 'Everyone starts present. Switch a student to Absent.' : `${unmarked.length} not marked. Nothing changes until you mark it.`}</p>
-                <button type="button" onClick={allPresent} disabled={!absent.length && present.length === students.length}
-                  className="ml-auto h-9 px-3 rounded-lg text-sm font-medium text-neutral-700 hover:bg-white hover:shadow-sm inline-flex items-center gap-1.5 disabled:opacity-40">
+                <p className="text-xs text-neutral-500">{room.isTeacher ? 'Everyone starts present. Switch a student to Absent.' : isToday ? (unmarked.length ? 'Everyone starts present. Not saved yet.' : 'Attendance is recorded.') : `${unmarked.length} not marked. Nothing changes until you mark it.`}</p>
+                <span className="ml-auto" />
+                {isToday && !room.isTeacher && unmarked.length > 0 && (
+                  <button type="button" onClick={markRestPresent}
+                    className="h-9 px-3 rounded-lg bg-[#17784a] hover:bg-[#125f3a] text-white text-sm font-semibold inline-flex items-center gap-1.5">
+                    <Check className="w-4 h-4" /> Save attendance
+                  </button>
+                )}
+                <button type="button" onClick={allPresent} disabled={!absent.length && !unmarked.length}
+                  className="h-9 px-3 rounded-lg text-sm font-medium text-neutral-700 hover:bg-white hover:shadow-sm inline-flex items-center gap-1.5 disabled:opacity-40">
                   <CheckCheck className="w-4 h-4" /> Mark all present
                 </button>
               </div>
@@ -435,7 +470,7 @@ export default function Attendance() {
                       <tr><td colSpan={5} className="py-10 text-center text-sm text-neutral-500">No student matches.</td></tr>
                     )}
                     {shown.map((student) => {
-                      const status = marks[student.id];
+                      const status = statusOf(student.id);
                       const rate = rateOf(student.id);
                       const others = studentBatchDetails(student, room.classes).filter((b) => b.section !== activeGroup.section);
                       return (
@@ -468,17 +503,20 @@ export default function Attendance() {
                               <span className={`font-medium tabular-nums ${rate < 75 ? 'text-rose-600' : 'text-neutral-900'}`}>{rate}%</span>
                             )}
                           </td>
-                          <td className="pl-3 pr-6 py-2.5 text-right">
+                          <td className="pl-3 pr-6 py-2.5 text-right whitespace-nowrap">
                             <div role="radiogroup" aria-label={`${student.name} today`} className="inline-flex rounded-lg bg-neutral-100 p-0.5">
                               <button type="button" role="radio" aria-checked={status === 'P'} onClick={() => setStatus(student, 'P')}
                                 className={`h-8 px-3.5 rounded-md text-sm font-medium transition-colors ${status === 'P' ? 'bg-white text-[#17653a] shadow-sm' : 'text-neutral-500 hover:text-neutral-800'}`}>
-                                Present
+                                {status === 'P' && <Check className="inline w-4 h-4 mr-1 -mt-0.5 text-[#17784a]" strokeWidth={3} aria-hidden="true" />}Present
                               </button>
                               <button type="button" role="radio" aria-checked={status === 'A'} onClick={() => setStatus(student, 'A')}
                                 className={`h-8 px-3.5 rounded-md text-sm font-medium transition-colors ${status === 'A' ? 'bg-rose-600 text-white shadow-sm' : 'text-neutral-500 hover:text-neutral-800'}`}>
                                 Absent
                               </button>
                             </div>
+                            {!room.isTeacher && (
+                              <span className="ml-2 inline-grid h-9 w-9 align-middle">{status === 'A' && absenceLink(student)}</span>
+                            )}
                           </td>
                         </tr>
                       );

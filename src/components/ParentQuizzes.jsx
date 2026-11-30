@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
+import { ArrowLeft, RotateCcw } from 'lucide-react';
 import { callDb } from '../services/cloud';
 import { formatDate } from '../services/classroom';
 import { MathText } from './MathText';
@@ -7,7 +7,7 @@ import { useT } from '../i18n';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 
-/** One quiz being taken. The server marks it and only then returns the correct answers. */
+/** One quiz being taken. The server marks it and returns only the score; answers are for teachers and the admin. */
 function QuizPlayer({ quiz, studentId, onBack, onSubmitted }) {
   const { t } = useT();
   const [answers, setAnswers] = useState(() => quiz.questions.map(() => null));
@@ -31,11 +31,7 @@ function QuizPlayer({ quiz, studentId, onBack, onSubmitted }) {
   };
 
   const optionTone = (q, o) => {
-    if (result) {
-      if (result.correct[q] === o) return 'bg-emerald-50 ring-2 ring-[#17784a] text-neutral-900';
-      if (answers[q] === o) return 'bg-rose-50 ring-2 ring-rose-500 text-neutral-900';
-      return 'bg-white ring-1 ring-neutral-200 text-neutral-500';
-    }
+    if (result && answers[q] !== o) return 'bg-white ring-1 ring-neutral-200 text-neutral-500';
     return answers[q] === o ? 'bg-[#eef6fc] ring-2 ring-[#005a9c] text-neutral-900' : 'bg-white ring-1 ring-neutral-200 text-neutral-800 hover:bg-neutral-50';
   };
 
@@ -53,20 +49,17 @@ function QuizPlayer({ quiz, studentId, onBack, onSubmitted }) {
       <ol className="mt-3 space-y-4">
         {quiz.questions.map((q, index) => (
           <li key={index}>
-            <p className="mb-2 flex gap-1.5 text-sm font-medium text-neutral-900">
+            <div className="mb-2 flex gap-1.5 text-sm font-medium text-neutral-900">
               <span>{index + 1}.</span>
-              <span className="min-w-0"><MathText text={q.question} /></span>
-              {result && (result.correct[index] === answers[index]
-                ? <CheckCircle2 className="ml-auto w-5 h-5 shrink-0 text-[#17784a]" aria-label={t('Correct')} />
-                : <XCircle className="ml-auto w-5 h-5 shrink-0 text-rose-600" aria-label={t('Wrong')} />)}
-            </p>
+              <div className="min-w-0 flex-1 overflow-x-auto"><MathText text={q.question} /></div>
+            </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label={`${t('Question')} ${index + 1}`}>
               {q.options.map((option, o) => (
                 <button key={o} type="button" role="radio" aria-checked={answers[index] === o} disabled={!!result}
                   onClick={() => setAnswers((list) => list.map((a, i) => (i === index ? o : a)))}
                   className={`min-h-11 rounded-xl px-3 py-2 text-left text-sm flex items-start gap-2 ${optionTone(index, o)}`}>
                   <span className="font-bold">{LETTERS[o]}.</span>
-                  <span className="min-w-0"><MathText text={option} /></span>
+                  <span className="min-w-0 flex-1 overflow-x-auto"><MathText text={option} /></span>
                 </button>
               ))}
             </div>

@@ -22,6 +22,7 @@ import { Picker } from '../components/ui';
 import { studentsFromPdf } from '../services/studentPdf';
 import { teachesBatch, batchOptions, studentBatches, timingsOverlap, describeTime, describeDays, inBatch, studentBatchDetails } from '../services/teachers';
 import { StudentBatches } from '../components/StudentBatches';
+import { FeeWhatsApp } from '../components/FeeWhatsApp';
 import { monthlyFee } from '../services/batchRules';
 import { useT } from '../i18n';
 
@@ -467,6 +468,7 @@ export default function Students() {
   const { signOut } = useAuth();
   const navigate = useNavigate();
   const room = useClassroom();
+  const paidBy = (id) => room.payments.filter((p) => p.studentId === id).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
   // Teachers change a student's fee only for the batches they teach.
   const ownsBatch = (section, className) => !room.isTeacher || teachesBatch(room.teacher, className, section);
 
@@ -796,6 +798,7 @@ export default function Students() {
                         {[student.className, student.phone, student.fee ? formatMoney(student.fee) : null].filter(Boolean).join(' · ') || 'No class yet'}
                       </p>
                     </div>
+                    {!room.isTeacher && <FeeWhatsApp student={student} paid={paidBy(student.id)} institute={room.school} />}
                     <button type="button" onClick={() => setEditingStudent(student)} className="h-9 w-9 shrink-0 grid place-items-center rounded-lg text-neutral-400 hover:bg-neutral-100" aria-label={`Edit ${student.name}`}>
                       <Pencil className="w-4 h-4" />
                     </button>
@@ -932,6 +935,7 @@ export default function Students() {
                             {/* Actions */}
                             <td className="py-3.5 px-4 whitespace-nowrap text-right">
                               <div className="flex items-center justify-end gap-1">
+                                {!room.isTeacher && <FeeWhatsApp student={student} paid={paidBy(student.id)} institute={room.school} className="h-8 w-8" />}
                                 <button
                                   type="button"
                                   onClick={() => setEditingStudent(student)}

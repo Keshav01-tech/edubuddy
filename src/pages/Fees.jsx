@@ -8,6 +8,7 @@ import { useClassroom, todayISO, formatMoney, formatDate } from '../services/cla
 import { Panel, EmptyState, compactMoney, Initials, Picker } from '../components/ui';
 import { describeStudentBatches, studentBatchDetails } from '../services/teachers';
 import { StudentBatches } from '../components/StudentBatches';
+import { FeeWhatsApp } from '../components/FeeWhatsApp';
 import { ReceiptPhoto } from './ScanReceipt';
 
 const field = 'w-full h-11 px-3 text-base bg-white rounded-xl ring-1 ring-neutral-200 focus:outline-none focus:ring-2 focus:ring-brand-400 placeholder:text-neutral-400';
@@ -375,7 +376,7 @@ export default function Fees() {
                           <th className="px-3 py-2.5 text-right">Balance</th>
                           <th className="px-3 py-2.5">Status</th>
                           <th className="px-3 py-2.5 hidden 2xl:table-cell">Last payment</th>
-                          <th className="pr-5 py-2.5 w-32"><span className="sr-only">Action</span></th>
+                          <th className="pr-5 py-2.5 w-44"><span className="sr-only">Action</span></th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-neutral-100">
@@ -425,12 +426,15 @@ export default function Fees() {
                                   {last ? <>{formatMoney(last.amount)}<span className="block text-xs text-neutral-400">{formatDate(last.date)} · {last.mode}</span></> : <span className="text-neutral-400">None yet</span>}
                                 </td>
                                 <td className="pr-5 py-3 text-right" onClick={(e) => e.stopPropagation()}>
+                                  <div className="flex items-center justify-end gap-1.5">
                                   {due > 0 && (
                                     <button type="button" onClick={() => setPaying(student)}
                                       className="h-9 px-3 rounded-xl bg-[#005a9c] hover:bg-[#1b365d] text-white text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
                                       <Receipt className="w-4 h-4" /> Record
                                     </button>
                                   )}
+                                  <FeeWhatsApp student={student} paid={paid} institute={room.school} />
+                                  </div>
                                 </td>
                               </tr>
                               {expanded && history.length > 0 && (
@@ -497,6 +501,7 @@ export default function Fees() {
                                   {formatMoney(due)}
                                 </button>
                               )}
+                              <FeeWhatsApp student={student} paid={paidBy(student.id)} institute={room.school} className="h-10 w-10 -mr-2" />
                             </div>
                             {expanded && history.length > 0 && (
                               <ul className="mx-4 mb-3 rounded-xl bg-white ring-1 ring-neutral-200/80 divide-y divide-neutral-100">

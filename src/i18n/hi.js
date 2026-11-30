@@ -192,6 +192,8 @@ const hi = {
   'check and edit before sharing': 'भेजने से पहले जाँचें और बदलें',
   'Read notes': 'नोट्स पढ़ें',
   'Share PDF with batch': 'बैच को PDF भेजें',
+  'Show answers': 'उत्तर दिखाएँ',
+  'Hide answers': 'उत्तर छिपाएँ',
   'Download PDF': 'PDF डाउनलोड करें',
   'Making PDF…': 'PDF बन रहा है…',
   'Could not make the PDF. Try again.': 'PDF नहीं बन सका। फिर कोशिश करें।',

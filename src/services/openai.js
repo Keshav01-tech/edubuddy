@@ -3,6 +3,7 @@ import { sectionsFromLegacy, totalOf, questionCount, stampMarks } from '../data/
 import { findLibraryChapter } from '../data/textbooks';
 import { withNeededFigures } from '../components/plotMath';
 import { questionHasRenderableMath, mcqAnswerMatches } from '../components/examMath';
+import { mixPaper } from './mcqOrder';
 import { pdfText } from './pdfText';
 
 export const getOpenAIConfig = () => {
@@ -638,7 +639,8 @@ ${notation}${redoLine}${blockedLines ? `\nAlready asked. Do not reuse or rephras
       collected.push(...got.slice(0, slots.length));
     }
 
-    return stampMarks(withNeededFigures(collected), sections);
+    // The model tends to put the correct option first, so the options are mixed here. A translation keeps this order.
+    return mixPaper(stampMarks(withNeededFigures(collected), sections));
   };
 
   const first = await writePaper(prior, prior.length ? 1 : 0.8);

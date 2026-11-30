@@ -6,10 +6,12 @@ import { useAuth } from '../context/AuthContext';
 import { AppHeader } from '../components/AppHeader';
 import { PageHeader, Picker, EmptyState } from '../components/ui';
 import { MathText } from '../components/MathText';
+import { MathField } from '../components/MathField';
 import { Spinner } from '../components/Spinner';
 import { useClassroom, formatDate } from '../services/classroom';
 import { callDb } from '../services/cloud';
 import { batchOptions } from '../services/teachers';
+import { isLopsided, mixQuiz } from '../services/mcqOrder';
 import { blankQuestion, paperMcqs, parseQuizCsv, QUIZ_CSV_SAMPLE } from '../services/quiz';
 import { useT } from '../i18n';
 
@@ -76,7 +78,9 @@ function QuizBuilder({ options, classes, papers, earlier, onSent, onCancel }) {
   const fromPaper = (id) => {
     const paper = papers.find((p) => p.id === id);
     if (!paper) return;
-    const added = paperMcqs(paper);
+    const found = paperMcqs(paper);
+    // Papers made before options were mixed have nearly every answer at A.
+    const added = isLopsided(found.map((q) => q.answer)) ? mixQuiz(found) : found;
     append(added);
     setForm((f) => ({ ...f, title: f.title || paper.chapter_name || '', subject: f.subject || paper.subject_name || '' }));
     setError('');
@@ -201,7 +205,7 @@ function QuizBuilder({ options, classes, papers, earlier, onSent, onCancel }) {
                 </button>
               )}
             </div>
-            <textarea rows={2} className="w-full px-3 py-2 text-base sm:text-sm bg-white rounded-xl ring-1 ring-neutral-200 focus:outline-none focus:ring-2 focus:ring-brand-400" value={q.question} onChange={(e) => change(index, { question: e.target.value })} aria-label={`${t('Question')} ${index + 1}`} />
+            <MathField rows={2} className="w-full px-3 py-2 text-base sm:text-sm bg-white rounded-xl ring-1 ring-neutral-200 focus:outline-none focus:ring-2 focus:ring-brand-400" value={q.question} onChange={(question) => change(index, { question })} label={`${t('Question')} ${index + 1}`} />
             <p className="mt-2 mb-1 text-xs text-neutral-500">{t('Tick the correct option.')}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {q.options.map((option, o) => (
@@ -210,7 +214,7 @@ function QuizBuilder({ options, classes, papers, earlier, onSent, onCancel }) {
                     className={`h-11 w-11 shrink-0 rounded-xl text-sm font-bold ${q.answer === o ? 'bg-[#17784a] text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'}`}>
                     {LETTERS[o]}
                   </button>
-                  <input className={field} value={option} aria-label={`${t('Option')} ${LETTERS[o]}`} onChange={(e) => change(index, { options: q.options.map((x, i) => (i === o ? e.target.value : x)) })} />
+                  <MathField className={field} value={option} label={`${t('Option')} ${LETTERS[o]}`} onChange={(text) => change(index, { options: q.options.map((x, i) => (i === o ? text : x)) })} />
                 </div>
               ))}
             </div>
@@ -235,6 +239,7 @@ function QuizRow({ quiz, canDelete, onDelete }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
   const total = quiz.questions.length;
+  const [showAnswers, setShowAnswers] = useState(false);
   const done = quiz.results.filter((r) => r.attempts > 0);
   return (
     <li>
@@ -266,9 +271,12 @@ function QuizRow({ quiz, canDelete, onDelete }) {
               ))}
             </ul>
           )}
+          <button type="button" onClick={() => setShowAnswers((v) => !v)} aria-pressed={showAnswers} className="mt-3 h-10 px-4 rounded-xl bg-white ring-1 ring-neutral-200 text-sm font-semibold text-neutral-800 hover:bg-neutral-50">
+            {t(showAnswers ? 'Hide answers' : 'Show answers')}
+          </button>
           <div className="mt-3 max-h-64 overflow-y-auto rounded-2xl bg-neutral-50 p-3 text-sm text-neutral-700">
             {quiz.questions.map((q, i) => (
-              <p key={i} className="py-1"><strong>{i + 1}.</strong> <MathText text={q.question} /> <span className="font-semibold text-[#17784a]">({LETTERS[q.answer]}) <MathText text={q.options[q.answer]} /></span></p>
+              <div key={i} className="py-1 overflow-x-auto"><strong>{i + 1}.</strong> <MathText text={q.question} />{showAnswers && <> <span className="font-semibold text-[#17784a]">({LETTERS[q.answer]}) <MathText text={q.options[q.answer]} /></span></>}</div>
             ))}
           </div>
         </div>
