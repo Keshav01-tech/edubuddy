@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Send, Users, X, Search, Check, CheckCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -104,16 +104,10 @@ export default function Attendance() {
   const absent = students.filter((s) => statusOf(s.id) === 'A');
   const present = students.filter((s) => statusOf(s.id) === 'P');
 
-  // For a teacher taking the class, that default is saved at once; tap a name to mark that student Absent.
-  // An admin may only be looking, and a save replaces the batch's marks for the day, so for them the default
-  // is only shown. It is saved with their first change or the Save button.
+  // Opening a batch only shows that default, so nobody is recorded just by looking. It is saved with the
+  // first change or the Save button, which also confirms the roll is in the database.
   const unmarked = students.filter((s) => !marks[s.id]);
-  const unmarkedKey = unmarked.map((s) => s.id).join(',');
-  useEffect(() => {
-    if (!room.isTeacher || !isToday || !unmarkedKey) return;
-    room.markBatch(date, activeGroup.className, activeGroup.section, unmarkedKey.split(','), 'P');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [room.isTeacher, isToday, date, unmarkedKey, activeGroup.id]);
+  const [saving, setSaving] = useState(false);
 
   const setMark = (student, status) => {
     // Copy any older day-level marks into this batch first, so the rest of the roll is kept.
@@ -129,6 +123,29 @@ export default function Attendance() {
     if (!batchMarks) students.filter((s) => marks[s.id]).forEach((s) => room.markBatch(date, activeGroup.className, activeGroup.section, [s.id], marks[s.id]));
     room.markBatch(date, activeGroup.className, activeGroup.section, unmarked.map((s) => s.id), 'P');
   };
+  // Records the batch (everyone not marked absent counts present today) and waits until the database has it.
+  const saveAttendance = async () => {
+    if (isToday && unmarked.length) markRestPresent();
+    setSaving(true);
+    setNotice(null);
+    try {
+      await room.saveNow();
+      const p = students.filter((s) => (isToday ? statusOf(s.id) !== 'A' : marks[s.id] === 'P')).length;
+      const a = absent.length;
+      setNotice(`Attendance saved: ${p} present, ${a} absent.`);
+    } catch {
+      setNotice('Attendance is not saved yet. Check the internet and tap Save again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const saveButton = (full) => (
+    <button type="button" onClick={saveAttendance} disabled={saving || !students.length}
+      className={`${full ? 'w-full h-12 shadow-lg rounded-xl' : 'h-9 px-3 rounded-lg'} bg-[#17784a] hover:bg-[#125f3a] text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50`}>
+      <Check className="w-4 h-4" /> {saving ? 'Saving…' : 'Save attendance'}
+    </button>
+  );
 
   const goTo = (next) => { setDate(next); setNotice(null); setDayNotice(null); };
 
@@ -231,7 +248,7 @@ export default function Attendance() {
     <div className="min-h-dvh app-canvas">
       <AppHeader nav onSignOut={async () => { await signOut(); navigate('/login'); }} />
 
-      <main className="max-w-5xl lg:max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-28 lg:pb-12">
+      <main className="max-w-5xl lg:max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-44 lg:pb-12">
         <div className="flex items-center justify-between gap-3 mb-4 lg:mb-5">
           <h1 className="text-2xl font-medium tracking-tight text-neutral-900">Attendance</h1>
           <div className="flex items-center gap-1 lg:rounded-xl lg:bg-white lg:shadow-card lg:p-1">
@@ -361,9 +378,9 @@ export default function Attendance() {
                 {!isToday && unmarked.length > 0 && <> · <strong className="font-semibold text-neutral-900">{unmarked.length}</strong> not marked</>}
                 <span className="text-neutral-400"> · tap a name to mark absent</span>
               </p>
-              {unmarked.length > 0 && (
+              {!isToday && unmarked.length > 0 && (
                 <button type="button" onClick={markRestPresent} className="mb-3 h-10 px-4 rounded-xl bg-white shadow-card text-sm font-semibold text-neutral-800 inline-flex items-center gap-1.5">
-                  <CheckCheck className="w-4 h-4" /> {isToday ? 'Save attendance' : 'Mark remaining present'}
+                  <CheckCheck className="w-4 h-4" /> Mark remaining present
                 </button>
               )}
               {students.length === 0 ? (
@@ -438,14 +455,9 @@ export default function Attendance() {
                   <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search student" aria-label="Search student"
                     className="w-full h-9 pl-9 pr-3 text-sm bg-white rounded-lg ring-1 ring-neutral-200 focus:outline-none focus:ring-2 focus:ring-brand-400" />
                 </div>
-                <p className="text-xs text-neutral-500">{room.isTeacher ? 'Everyone starts present. Switch a student to Absent.' : isToday ? (unmarked.length ? 'Everyone starts present. Not saved yet.' : 'Attendance is recorded.') : `${unmarked.length} not marked. Nothing changes until you mark it.`}</p>
+                <p className="text-xs text-neutral-500">{isToday ? (unmarked.length ? 'Everyone starts present. Switch a student to Absent, then Save.' : 'Attendance is recorded. Changes save as you make them.') : `${unmarked.length} not marked. Nothing changes until you mark it.`}</p>
                 <span className="ml-auto" />
-                {isToday && !room.isTeacher && unmarked.length > 0 && (
-                  <button type="button" onClick={markRestPresent}
-                    className="h-9 px-3 rounded-lg bg-[#17784a] hover:bg-[#125f3a] text-white text-sm font-semibold inline-flex items-center gap-1.5">
-                    <Check className="w-4 h-4" /> Save attendance
-                  </button>
-                )}
+                {saveButton(false)}
                 <button type="button" onClick={allPresent} disabled={!absent.length && !unmarked.length}
                   className="h-9 px-3 rounded-lg text-sm font-medium text-neutral-700 hover:bg-white hover:shadow-sm inline-flex items-center gap-1.5 disabled:opacity-40">
                   <CheckCheck className="w-4 h-4" /> Mark all present
@@ -532,9 +544,10 @@ export default function Attendance() {
       </main>
 
       {/* Phone: send bar at the bottom */}
-      {(absent.length > 0 || notice) && (
+      {((active && students.length > 0) || notice) && (
         <div className="lg:hidden no-print fixed inset-x-0 md:left-[15.5rem] bottom-0 z-20 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] bg-gradient-to-t from-[#f4f4f5] to-transparent">
           <div className="max-w-5xl mx-auto space-y-2">
+            {active && students.length > 0 && saveButton(true)}
             {notice && (
               <div className="flex items-center justify-between gap-3 rounded-xl bg-neutral-900 text-white text-sm px-4 py-3">
                 <span>{notice}</span>

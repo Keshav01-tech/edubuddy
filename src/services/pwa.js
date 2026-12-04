@@ -47,10 +47,23 @@ const isStandalone = () => typeof window !== 'undefined'
   && (window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true);
 const isIos = () => typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
 
+const ua = () => (typeof navigator !== 'undefined' ? navigator.userAgent : '');
+const isAndroid = () => /android/i.test(ua());
+// Browsers inside WhatsApp, Instagram, Facebook and similar apps cannot install anything.
+const isInAppBrowser = () => /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Snapchat|Twitter|; wv\)/i.test(ua());
+
+/** Opens this page in Chrome on Android (from an in-app browser), where it can be installed. */
+export function openInChrome() {
+  const { host, pathname, search } = window.location;
+  window.location.href = `intent://${host}${pathname}${search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(window.location.href)};end`;
+}
+
 /**
  * Whether this phone can install the app, and how.
  * `canInstall`: Android/desktop Chrome offered it, so `install()` opens the browser's dialog.
  * `iosHint`: on iPhone the user adds it from the Share menu instead.
+ * `inAppHint`: opened inside WhatsApp/Instagram etc.; it must be opened in Chrome first.
+ * `menuHint`: another Android browser that gives no install offer; it is added from the browser menu.
  */
 export function useInstallApp() {
   const [, setTick] = useState(0);
@@ -63,6 +76,9 @@ export function useInstallApp() {
   return {
     canInstall: !installed && !!installEvent,
     iosHint: !installed && !installEvent && isIos(),
+    inAppHint: !installed && !installEvent && isAndroid() && isInAppBrowser(),
+    menuHint: !installed && !installEvent && isAndroid() && !isInAppBrowser(),
+    inApp: isInAppBrowser(),
     install: async () => {
       if (!installEvent) return false;
       installEvent.prompt();
