@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Send, Users, X, Search, Check, CheckCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { AppHeader } from '../components/AppHeader';
 import { useClassroom, todayISO } from '../services/classroom';
-import { getToken } from '../services/cloud';
+import { getToken, callDb } from '../services/cloud';
 import { Picker } from '../components/ui';
 import { WhatsAppLink } from '../components/WhatsAppLink';
 import { absenceMessage } from '../services/absenceMessage';
@@ -226,9 +226,28 @@ export default function Attendance() {
   const pickClass = (value) => { setClassFilter(value); setSubjectFilter('all'); pickBatch(''); };
   const pickSubject = (value) => { setSubjectFilter(value); pickBatch(''); };
 
-  // Opens WhatsApp with the message typed. Teachers never receive parent numbers, so only the admin has it.
+  // Teachers never hold parent numbers. Once a student's absence is saved, the server gives the teacher
+  // that one parent's number, so the WhatsApp button works for them as it does for the admin.
+  const [teacherPhones, setTeacherPhones] = useState({});
+  const absentKey = room.isTeacher ? absent.filter((s) => s.hasPhone).map((s) => s.id).join(',') : '';
+  useEffect(() => {
+    if (!absentKey || !activeGroup.id) return undefined;
+    let stale = false;
+    const timer = setTimeout(async () => {
+      try {
+        await room.saveNow();
+        const { phones } = await callDb('attendance.phones', { date, batchKey: activeGroup.id, studentIds: absentKey.split(',') });
+        if (!stale) setTeacherPhones((prev) => ({ ...prev, ...phones }));
+      } catch { /* the button stays grey; the Tell parents button still works */ }
+    }, 600);
+    return () => { stale = true; clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [absentKey, activeGroup.id, date]);
+
+  // Opens WhatsApp on the parent's chat with the absence message typed.
   const absenceLink = (student, className) => (
-    <WhatsAppLink student={student} className={className} label={`WhatsApp absence message for ${student.name}`}
+    <WhatsAppLink student={room.isTeacher ? { ...student, phone: teacherPhones[student.id] } : student} className={className}
+      label={`WhatsApp absence message for ${student.name}`}
       text={absenceMessage({ student, subject: activeGroup.timing.subject, date, isToday, institute: room.school })} />
   );
 
@@ -405,14 +424,14 @@ export default function Attendance() {
                   })}
                 </ul>
               )}
-              {!room.isTeacher && absent.length > 0 && (
+              {absent.length > 0 && (
                 <section className="mt-4 rounded-2xl bg-white shadow-card overflow-hidden" aria-label="Absent students">
                   <h2 className="px-4 pt-3 pb-2 text-sm font-semibold text-neutral-900">Absent students</h2>
                   <ul className="divide-y divide-neutral-100 border-t border-neutral-100">
                     {absent.map((student) => (
-                      <li key={student.id} className="flex items-center gap-3 pl-4 pr-2 py-1.5">
-                        <span className="min-w-0 flex-1 truncate text-sm font-medium text-neutral-900">{student.name}</span>
+                      <li key={student.id} className="flex items-center gap-2 pl-2 pr-4 py-1.5">
                         {absenceLink(student, 'h-11 w-11')}
+                        <span className="min-w-0 flex-1 truncate text-sm font-medium text-neutral-900">{student.name}</span>
                       </li>
                     ))}
                   </ul>
@@ -526,9 +545,7 @@ export default function Attendance() {
                                 Absent
                               </button>
                             </div>
-                            {!room.isTeacher && (
-                              <span className="ml-2 inline-grid h-9 w-9 align-middle">{status === 'A' && absenceLink(student)}</span>
-                            )}
+                            <span className="ml-2 inline-grid h-9 w-9 align-middle">{status === 'A' && absenceLink(student)}</span>
                           </td>
                         </tr>
                       );

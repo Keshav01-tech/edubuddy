@@ -687,6 +687,38 @@ async function receiptsAction(db, session, action, body) {
   throw new HttpError(400, 'Unknown action.');
 }
 
+/* ───────── absence WhatsApp ───────── */
+
+/**
+ * Parent numbers for a WhatsApp absence message: { phones: { studentId: phone } }.
+ * A teacher gets a number only for a student of their own batch who is saved as absent in it that day,
+ * so they can message that parent without ever seeing the rest of the institute's numbers.
+ */
+async function absentPhones(db, session, body) {
+  const { instituteId } = session;
+  const date = String(body.date || '');
+  const key = String(body.batchKey || '');
+  const { className, section } = parseKey(key);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !className) throw new HttpError(400, 'Choose a batch and a day.');
+  if (session.role === 'teacher' && !teachesBatch(session.teacher, className, section)) {
+    throw new HttpError(403, 'You can only message parents of your own batches.');
+  }
+  const ids = (Array.isArray(body.studentIds) ? body.studentIds : []).map(String).slice(0, 200);
+  if (!ids.length) return { phones: {} };
+  const record = await db.collection('attendance').findOne({ _id: docId(instituteId, `${date}|${key}`) });
+  const marks = record?.marks || {};
+  const students = await db.collection('students')
+    .find({ _id: { $in: ids.filter((id) => marks[id] === 'A').map((id) => docId(instituteId, id)) } })
+    .toArray();
+  const phones = {};
+  students.forEach((s) => {
+    if (!s.phone || !reaches(s, className, section)) return;
+    if (session.role === 'teacher' && !teachesStudent(session.teacher, s)) return;
+    phones[s.id] = s.phone;
+  });
+  return { phones };
+}
+
 /* ───────── parents ───────── */
 
 // A record for a batch reaches a student when it is for their class and either the whole class or one of their batches.
@@ -1004,6 +1036,10 @@ export async function handle(body, req) {
     return notesAction(db, session, action, body);
   }
   if (action === 'load') return load(db, session);
+  if (action === 'attendance.phones') {
+    if (session.role === 'receptionist') throw new HttpError(403, 'Attendance messages are sent by teachers and the admin.');
+    return absentPhones(db, session, body);
+  }
   if (action.startsWith('papers.')) {
     if (session.role === 'receptionist') throw new HttpError(403, 'Test papers are for teachers and the admin.');
     return papersAction(db, session, action, body);
