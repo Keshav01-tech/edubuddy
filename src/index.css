@@ -544,3 +544,85 @@ section[id] { scroll-margin-top: 5.5rem; }
 /* Compact app UI: logged-in pages (the ones with the sidebar) run at 14px root, so every rem-based
    size (text, spacing, radii, heights) scales down together. Change 14px to tune the density. */
 html:has([data-app-sidebar]) { font-size: 14px; }
+
+/* ───────── Ask EduBuddy (assistant page) ───────── */
+.eb-aurora {
+  background:
+    radial-gradient(38% 45% at 12% 92%, rgba(167, 243, 208, 0.55), transparent 70%),
+    radial-gradient(34% 42% at 88% 12%, rgba(251, 207, 232, 0.6), transparent 70%),
+    radial-gradient(40% 45% at 55% 55%, rgba(224, 231, 255, 0.55), transparent 72%),
+    radial-gradient(30% 40% at 92% 88%, rgba(186, 230, 253, 0.6), transparent 70%),
+    radial-gradient(30% 35% at 30% 10%, rgba(254, 240, 220, 0.6), transparent 70%),
+    #fbfbfd;
+}
+
+/* Rainbow edge around the message box. */
+.eb-rainbow {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    conic-gradient(from 225deg, #f43f5e, #fb923c 12%, #facc15 22%, #4ade80 34%, #22d3ee 46%, #3b82f6 56%, #94a3b8 70%, #cbd5e1 80%, #c084fc 90%, #f43f5e) border-box;
+  transition: box-shadow 0.2s ease;
+}
+.eb-rainbow:focus-within { box-shadow: 0 18px 50px -18px rgba(79, 70, 229, 0.35), 0 0 0 4px rgba(165, 180, 252, 0.18); }
+
+/* The glossy orb: soft colour swirls turning inside a glass ball with a white rim and highlight. */
+.eb-orb {
+  position: relative;
+  border-radius: 9999px;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(circle at 50% 45%, #ffffff, #eef0ff 55%, #dfe3fb);
+  box-shadow:
+    inset -6px -10px 22px rgba(67, 56, 202, 0.18),
+    0 22px 45px -14px rgba(99, 102, 241, 0.45),
+    0 0 60px rgba(236, 72, 153, 0.18);
+}
+.eb-orb::before {
+  content: '';
+  position: absolute;
+  inset: -8%;
+  background:
+    radial-gradient(58% 34% at 62% 40%, rgba(67, 56, 202, 0.95), transparent 72%),
+    radial-gradient(40% 26% at 46% 58%, rgba(147, 51, 234, 0.85), transparent 72%),
+    radial-gradient(34% 24% at 74% 26%, rgba(59, 130, 246, 0.8), transparent 70%),
+    radial-gradient(38% 26% at 30% 74%, rgba(249, 115, 22, 0.85), transparent 72%),
+    radial-gradient(30% 22% at 22% 52%, rgba(236, 72, 153, 0.75), transparent 72%);
+  filter: blur(5px) saturate(1.1);
+  animation: eb-spin 14s linear infinite;
+  z-index: -1;
+}
+.eb-orb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 32% 22%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.45) 16%, transparent 36%),
+    radial-gradient(circle at 50% 50%, transparent 58%, rgba(255, 255, 255, 0.55) 74%, rgba(255, 255, 255, 0.95) 100%);
+}
+.eb-orb-glow {
+  position: absolute;
+  inset: -35%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(165, 180, 252, 0.55), rgba(244, 114, 182, 0.25) 45%, transparent 70%);
+  filter: blur(18px);
+  z-index: -1;
+}
+.eb-orb.is-busy::before { animation-duration: 1.6s; }
+.eb-orb.is-busy { animation: eb-pulse 1.6s ease-in-out infinite; }
+@keyframes eb-spin { to { transform: rotate(360deg); } }
+@keyframes eb-pulse { 50% { transform: scale(1.06); } }
+
+/* Last word of the heading fades out, like a soft focus. */
+.eb-fade-word {
+  background: linear-gradient(90deg, #262626 10%, rgba(38, 38, 38, 0.35));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: blur(0.3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eb-orb::before, .eb-orb.is-busy { animation: none; }
+}

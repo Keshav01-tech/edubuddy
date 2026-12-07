@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Inbox, Phone, Trash2, Search, Plus, CalendarClock, UserPlus, PhoneCall, MapPin, CheckCircle2, X, Send, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Inbox, Phone, Trash2, Search, Plus, CalendarClock, UserPlus, PhoneCall, MapPin, CheckCircle2, X, Send, ChevronLeft, ChevronRight, QrCode, Copy, Check } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { AppHeader } from '../components/AppHeader';
 import { useClassroom, todayISO, formatDate } from '../services/classroom';
 import { getToken } from '../services/cloud';
 import { EmptyState, Chips, Picker } from '../components/ui';
+import { QrShareModal, joinUrlFor } from '../components/QrShareModal';
 
 const field = 'w-full h-11 px-3 text-base sm:text-sm bg-white rounded-xl ring-1 ring-neutral-200 focus:outline-none focus:ring-2 focus:ring-brand-400 placeholder:text-neutral-400';
 
-const SOURCES = ['Call', 'WhatsApp', 'Walk-in', 'Reference'];
+const SOURCES = ['Call', 'WhatsApp', 'Walk-in', 'Reference', 'Online form'];
 
 const STATUSES = [
   { id: 'new', label: 'New', chip: 'bg-[#f0f0f0] text-neutral-800 ring-[#dedede]', dot: 'bg-[#d6d6d6]', icon: UserPlus },
@@ -113,6 +114,8 @@ export default function Leads() {
   const [sending, setSending] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [formOpen, setFormOpen] = useState(() => new URLSearchParams(window.location.search).has('new'));
   const [form, setForm] = useState({
     name: '', phone: '', className: '', source: 'Call', note: '', followUp: '',
@@ -246,7 +249,17 @@ export default function Leads() {
             <h1 className="text-2xl sm:text-[1.7rem] font-extrabold tracking-tight text-neutral-900">Inquiries</h1>
             <p className="mt-1 text-sm text-neutral-500">Every call, walk-in and WhatsApp inquiry, with its follow-up and status.</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {room.slug && (
+              <button
+                type="button"
+                onClick={() => setShareOpen(true)}
+                className="h-9 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 bg-[#eef6fc] text-[#005a9c] hover:bg-[#e0effb]"
+              >
+                <QrCode className="w-4 h-4" />
+                Enquiry link & QR
+              </button>
+            )}
             {invitable.length > 0 && (
               <button
                 type="button"
@@ -267,6 +280,38 @@ export default function Leads() {
             </button>
           </div>
         </div>
+
+        {room.slug && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 shadow-card">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-neutral-900">Your public admission enquiry link</p>
+              <p className="text-xs text-neutral-500 truncate">
+                Share on Instagram bio, Google Maps or pamphlets: <span className="font-mono text-[#005a9c]">{joinUrlFor(room.slug)}</span>
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(joinUrlFor(room.slug)).then(() => {
+                    setCopiedLink(true);
+                    setTimeout(() => setCopiedLink(false), 1800);
+                  });
+                }}
+                className="h-8 px-3 rounded-lg ring-1 ring-neutral-200 bg-white hover:bg-neutral-50 text-xs font-semibold text-neutral-700 inline-flex items-center gap-1.5"
+              >
+                {copiedLink ? <><Check className="w-3.5 h-3.5 text-[#17653a]" /> Copied</> : <><Copy className="w-3.5 h-3.5" /> Copy</>}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShareOpen(true)}
+                className="h-8 px-3 rounded-lg bg-[#005a9c] hover:bg-[#1b365d] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <QrCode className="w-3.5 h-3.5" /> QR Poster
+              </button>
+            </div>
+          </div>
+        )}
 
         {saved && (
           <p className="mb-4 flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm text-neutral-800 shadow-card">
@@ -504,6 +549,7 @@ export default function Leads() {
           </div>
         </div>
       )}
+      <QrShareModal open={shareOpen} onClose={() => setShareOpen(false)} slug={room.slug} institute={room.institute} />
     </div>
   );
 }

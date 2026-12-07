@@ -11,6 +11,7 @@ import { describeStudentBatches } from '../services/teachers';
 import { StudentBatches } from '../components/StudentBatches';
 import { compactMoney, lastMonths } from '../components/ui';
 import GrowthChart from '../components/GrowthChart';
+import { ReferralCard } from '../components/ReferralCard';
 
 /* ───────────── palette (taken from the reference design) ───────────── */
 const PINK = '#1b365d';
@@ -414,6 +415,10 @@ export default function Dashboard() {
 
             <QuickActions className="xl:hidden" />
 
+            <div className="xl:hidden">
+              <ReferralCard referral={room.referral} instituteName={room.institute?.name || room.school} />
+            </div>
+
             <GrowthCard payments={room.payments} leads={room.leads} />
 
             {/* recently added students */}
@@ -506,6 +511,10 @@ export default function Dashboard() {
 
           {/* right column */}
           <aside className="space-y-6 min-w-0">
+            <div className="hidden xl:block">
+              <ReferralCard referral={room.referral} instituteName={room.institute?.name || room.school} />
+            </div>
+
             <section className="rounded-3xl bg-white/80 p-4 sm:p-5">
               <QuickActions className="hidden xl:grid mb-7" />
 

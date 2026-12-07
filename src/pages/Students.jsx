@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   UserPlus,
   Users,
@@ -791,7 +791,7 @@ export default function Students() {
                       {student.name.trim().charAt(0).toUpperCase() || '?'}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-neutral-900 truncate">{student.name}{student.medium === 'hi' && <MediumTag />}</p>
+                      <Link to={`/students/${student.id}`} className="block font-semibold text-neutral-900 truncate hover:text-[#005a9c]">{student.name}{student.medium === 'hi' && <MediumTag />}</Link>
                       <p className="text-xs text-neutral-500 truncate">
                         {[student.className, student.phone, student.fee ? formatMoney(student.fee) : null].filter(Boolean).join(' · ') || 'No class yet'}
                       </p>
@@ -840,10 +840,10 @@ export default function Students() {
                                 <span className="h-9 w-9 shrink-0 rounded-full bg-brand-100 text-brand-700 font-bold grid place-items-center text-xs">
                                   {initial}
                                 </span>
-                                <span className="font-semibold text-neutral-900">
+                                <Link to={`/students/${student.id}`} className="font-semibold text-neutral-900 hover:text-[#005a9c] hover:underline underline-offset-2">
                                   {student.name}
                                   {student.medium === 'hi' && <MediumTag />}
-                                </span>
+                                </Link>
                               </div>
                             </td>
 
@@ -932,6 +932,13 @@ export default function Students() {
                             {/* Actions */}
                             <td className="py-3.5 px-4 whitespace-nowrap text-right">
                               <div className="flex items-center justify-end gap-1">
+                                <Link
+                                  to={`/students/${student.id}`}
+                                  className="h-8 px-2.5 rounded-lg text-xs font-semibold text-[#005a9c] hover:bg-[#eef7fc] inline-flex items-center transition-colors"
+                                  title={`View ${student.name}`}
+                                >
+                                  View
+                                </Link>
                                 <button
                                   type="button"
                                   onClick={() => setEditingStudent(student)}

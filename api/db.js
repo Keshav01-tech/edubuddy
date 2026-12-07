@@ -79,7 +79,7 @@ const childrenOf = (db, instituteId, phone) =>
   db.collection('students').find({ instituteId, phoneKey: phone }).toArray();
 
 /** The signed-in user from the request, re-checked against the database. */
-async function sessionOf(req, db) {
+export async function sessionOf(req, db) {
   const token = readToken(bearer(req));
   if (!token) throw new HttpError(401, 'Please sign in again.');
   if (token.role === 'superadmin') return { role: 'superadmin', user: superUser() };
@@ -187,22 +187,112 @@ async function checkLogin(db, role, id, password) {
   return { token: signToken({ role: 'admin', adminId: admin._id }), user: adminUser({ ...admin, id: admin._id }) };
 }
 
+/* ───────── slugs & referrals ───────── */
+
+const RESERVED_SLUGS = new Set([
+  'login', 'contact', 'mobile', 'landing', 'edubuddy', 'zapline', 'dark',
+  'super-admin', 'dashboard', 'tests', 'papers', 'marks', 'notes', 'quizzes',
+  'parent', 'scan-receipt', 'attendance', 'students', 'classes', 'fees',
+  'teachers', 'leads', 'profile', 'settings', 'test', 'join', 'api', 'admin', 'study',
+]);
+
+export function slugify(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+}
+
+async function uniqueSlug(db, base, excludeInstituteId = '') {
+  let root = slugify(base) || 'institute';
+  if (root.length < 3) root = `${root}-coaching`;
+  if (RESERVED_SLUGS.has(root)) root = `${root}-institute`;
+  for (let i = 0; i < 20; i += 1) {
+    const candidate = i === 0 ? root : `${root.slice(0, 42)}-${i + 1}`;
+    const hit = await db.collection('institutes').findOne({
+      slug: candidate,
+      ...(excludeInstituteId ? { _id: { $ne: excludeInstituteId } } : {}),
+    });
+    if (!hit) return candidate;
+  }
+  return `${root.slice(0, 36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+async function uniqueReferralCode(db, seed) {
+  const cleanSeed = String(seed || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'EDU';
+  for (let i = 0; i < 20; i += 1) {
+    const suffix = i === 0 ? Math.random().toString(36).slice(2, 5).toUpperCase() : Math.random().toString(36).slice(2, 6).toUpperCase();
+    const code = `EDU-${cleanSeed}${suffix}`.slice(0, 14);
+    const hit = await db.collection('admins').findOne({ referralCode: code });
+    if (!hit) return code;
+  }
+  return `EDU-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+}
+
+async function ensureInstituteMeta(db, instituteId) {
+  const adminId = instituteId.startsWith('admin-') ? instituteId.slice(6) : '';
+  const [inst, admin] = await Promise.all([
+    db.collection('institutes').findOne({ _id: instituteId }),
+    adminId ? db.collection('admins').findOne({ _id: adminId }) : null,
+  ]);
+  let slug = inst?.slug || '';
+  if (!slug) {
+    slug = await uniqueSlug(db, inst?.profile?.name || inst?.school || admin?.institute || admin?.loginId || instituteId, instituteId);
+    await db.collection('institutes').updateOne(
+      { _id: instituteId },
+      { $set: { slug, ...(admin?.institute && !inst?.school ? { school: admin.institute } : {}) } },
+      { upsert: true },
+    );
+  }
+  let referralCode = admin?.referralCode || '';
+  if (admin && !referralCode) {
+    referralCode = await uniqueReferralCode(db, admin.loginId || admin.institute);
+    await db.collection('admins').updateOne({ _id: admin._id }, { $set: { referralCode } });
+  }
+  return { inst: inst ? { ...inst, slug } : { _id: instituteId, slug }, admin: admin ? { ...admin, referralCode } : null, slug, referralCode };
+}
+
 /* ───────── super admin: admin accounts ───────── */
 
-const publicAdmin = (a) => ({ id: a._id, name: a.name, institute: a.institute, loginId: a.loginId, active: a.active, createdAt: a.createdAt });
+const publicAdmin = (a, counts = {}) => ({
+  id: a._id,
+  name: a.name,
+  institute: a.institute,
+  loginId: a.loginId,
+  active: a.active,
+  createdAt: a.createdAt,
+  referralCode: a.referralCode || '',
+  referredBy: a.referredBy || '',
+  referralsCount: counts[a.referralCode] || 0,
+});
 
-async function createAdmin(db, { name, institute, loginId, password }) {
+async function createAdmin(db, { name, institute, loginId, password, referredBy }) {
   const id = clean(loginId);
   if (!id) throw new HttpError(400, 'Enter a login ID.');
   if (String(password || '').length < 6) throw new HttpError(400, 'Password must be at least 6 characters.');
   if (id === superLogin()) throw new HttpError(400, 'This login ID is reserved.');
   if (await db.collection('admins').findOne({ loginId: id })) throw new HttpError(400, 'An admin with this login ID already exists.');
+  const refInput = String(referredBy || '').trim().toUpperCase();
+  if (refInput) {
+    const referrer = await db.collection('admins').findOne({ referralCode: refInput });
+    if (!referrer) throw new HttpError(400, 'Referral code not found. Leave blank or check the code.');
+  }
+  const referralCode = await uniqueReferralCode(db, id || institute);
   const admin = {
     _id: newId(), name: String(name || '').trim(), institute: String(institute || '').trim(), loginId: id,
     passwordHash: hashPassword(password), active: true, createdAt: today(),
+    referralCode,
+    ...(refInput ? { referredBy: refInput } : {}),
   };
   try {
     await db.collection('admins').insertOne(admin);
+    const slug = await uniqueSlug(db, admin.institute || admin.loginId, `admin-${admin._id}`);
+    await db.collection('institutes').updateOne(
+      { _id: `admin-${admin._id}` },
+      { $set: { slug, ...(admin.institute ? { school: admin.institute } : {}) } },
+      { upsert: true },
+    );
   } catch (err) {
     if (err?.code === 11000) throw new HttpError(400, 'An admin with this login ID already exists.');
     throw err;
@@ -213,7 +303,19 @@ async function createAdmin(db, { name, institute, loginId, password }) {
 async function adminsAction(db, action, body) {
   const admins = db.collection('admins');
   if (action === 'admins.list') {
-    return { admins: (await admins.find().sort({ createdAt: 1 }).toArray()).map(publicAdmin) };
+    const list = await admins.find().sort({ createdAt: 1 }).toArray();
+    const counts = {};
+    list.forEach((a) => {
+      if (a.referredBy && a.active) counts[a.referredBy] = (counts[a.referredBy] || 0) + 1;
+    });
+    // Backfill referralCode lazily for older admin accounts so super admin sees them right away.
+    for (const a of list) {
+      if (!a.referralCode) {
+        a.referralCode = await uniqueReferralCode(db, a.loginId || a.institute);
+        await admins.updateOne({ _id: a._id }, { $set: { referralCode: a.referralCode } });
+      }
+    }
+    return { admins: list.map((a) => publicAdmin(a, counts)) };
   }
   if (action === 'admins.create') {
     const admin = await createAdmin(db, body);
@@ -222,6 +324,7 @@ async function adminsAction(db, action, body) {
   if (action === 'admins.update') {
     const set = {};
     if (typeof body.active === 'boolean') set.active = body.active;
+    if (body.referredBy !== undefined) set.referredBy = String(body.referredBy || '').trim().toUpperCase();
     if (body.password) {
       if (String(body.password).length < 6) throw new HttpError(400, 'Password must be at least 6 characters.');
       set.passwordHash = hashPassword(body.password);
@@ -244,13 +347,25 @@ const parseKey = (key) => {
 };
 
 /** Everything a signed-in admin or teacher may see, shaped the way the app keeps it. */
-async function load(db, session) {
+export async function load(db, session) {
   const { instituteId } = session;
   const by = (name) => db.collection(name).find({ instituteId }).toArray();
-  const [inst, classes, teachers, receptionists, students, payments, leads, attendance, tests] = await Promise.all([
-    db.collection('institutes').findOne({ _id: instituteId }),
+  const [meta, classes, teachers, receptionists, students, payments, leads, attendance, tests] = await Promise.all([
+    ensureInstituteMeta(db, instituteId),
     by('classes'), by('teachers'), by('receptionists'), by('students'), by('payments'), by('leads'), by('attendance'), by('tests'),
   ]);
+  const inst = meta.inst;
+  let referral = null;
+  if (session.role === 'admin' && meta.referralCode) {
+    const referred = await db.collection('admins').find({ referredBy: meta.referralCode }).sort({ createdAt: -1 }).toArray();
+    referral = {
+      code: meta.referralCode,
+      referredCount: referred.length,
+      activeCount: referred.filter((a) => a.active).length,
+      freeMonthsEarned: referred.filter((a) => a.active).length,
+      referred: referred.map((a) => ({ institute: a.institute || a.loginId, active: !!a.active, createdAt: a.createdAt })),
+    };
+  }
 
   let visibleStudents = students;
   let visibleTeachers = teachers;
@@ -295,9 +410,11 @@ async function load(db, session) {
   });
 
   return {
-    empty: !inst && !classes.length && !students.length && !teachers.length,
+    empty: !inst?.profile && !classes.length && !students.length && !teachers.length,
+    slug: meta.slug,
+    referral,
     institute: inst?.profile || null,
-    school: inst?.school || inst?.profile?.name || '',
+    school: inst?.school || inst?.profile?.name || meta.admin?.institute || '',
     nextReceipt: session.role === 'teacher' ? 1 : inst?.nextReceipt || 1,
     classes: classes.map(strip),
     teachers: visibleTeachers.map((t) => (session.role === 'receptionist' ? strip(t) : { ...strip(t), hasPassword: !!t.passwordHash })),
@@ -435,11 +552,19 @@ async function sync(db, session, body) {
         await db.collection('institutes').updateOne({ _id: instituteId }, { $max: { nextReceipt: next } }, { upsert: true });
       }
     } else {
-      const { institute: profile, school, nextReceipt } = body.institute;
+      const { institute: profile, school, nextReceipt, slug } = body.institute;
       const set = { updatedAt: new Date() };
       if (profile !== undefined) set.profile = profile;
       if (school !== undefined) set.school = school;
       if (nextReceipt !== undefined) set.nextReceipt = Number(nextReceipt) || 1;
+      if (slug !== undefined) {
+        const cleanSlug = slugify(slug);
+        if (cleanSlug.length < 3) throw new HttpError(400, 'Public link must be at least 3 letters or numbers.');
+        if (RESERVED_SLUGS.has(cleanSlug)) throw new HttpError(400, 'This link name is reserved. Choose another one.');
+        const taken = await db.collection('institutes').findOne({ slug: cleanSlug, _id: { $ne: instituteId } });
+        if (taken) throw new HttpError(400, 'Another institute already uses this link. Try adding your city.');
+        set.slug = cleanSlug;
+      }
       await db.collection('institutes').updateOne({ _id: instituteId }, { $set: set }, { upsert: true });
     }
   }
@@ -945,6 +1070,116 @@ async function quizzesAction(db, session, action, body) {
   throw new HttpError(400, 'Unknown action.');
 }
 
+/* ───────── public enquiry & referral lookup ───────── */
+
+async function resolvePublicInstitute(db, rawSlug) {
+  const slug = slugify(rawSlug);
+  if (!slug) throw new HttpError(404, 'Coaching institute not found.');
+  let inst = await db.collection('institutes').findOne({ slug });
+  let admin = null;
+  if (!inst) {
+    const byLogin = await db.collection('admins').findOne({ loginId: clean(rawSlug) });
+    if (byLogin?.active) {
+      const meta = await ensureInstituteMeta(db, `admin-${byLogin._id}`);
+      inst = meta.inst;
+      admin = meta.admin;
+    }
+  }
+  if (!inst) throw new HttpError(404, 'Coaching institute not found.');
+  if (!admin && inst._id.startsWith('admin-')) {
+    admin = await db.collection('admins').findOne({ _id: inst._id.slice(6) });
+  }
+  if (admin && !admin.active) throw new HttpError(404, 'This admission form is currently closed.');
+  return { instituteId: inst._id, inst, admin };
+}
+
+async function publicAction(db, action, body) {
+  if (action === 'public.referralCheck') {
+    const code = String(body.code || '').trim().toUpperCase();
+    if (!code) return { valid: false };
+    const admin = await db.collection('admins').findOne({ referralCode: code, active: true });
+    if (!admin) return { valid: false };
+    const inst = await db.collection('institutes').findOne({ _id: `admin-${admin._id}` });
+    return { valid: true, code, instituteName: inst?.profile?.name || inst?.school || admin.institute || 'an EduBuddy institute' };
+  }
+
+  const { instituteId, inst, admin } = await resolvePublicInstitute(db, body.slug);
+  const profile = inst?.profile || {};
+  const instName = profile.name || inst?.school || admin?.institute || 'Coaching Institute';
+
+  if (action === 'public.institute') {
+    const classes = await db.collection('classes').find({ instituteId }).toArray();
+    return {
+      institute: {
+        slug: inst.slug,
+        name: instName,
+        tagline: profile.tagline || '',
+        logo: profile.logo || '',
+        address: profile.address || '',
+        city: profile.city || '',
+        state: profile.state || '',
+        pincode: profile.pincode || '',
+        phone: profile.phone || '',
+        email: profile.email || '',
+        website: profile.website || '',
+      },
+      classes: classes
+        .map((c) => ({
+          name: c.name,
+          batches: (c.sections || []).map((sec) => ({
+            section: sec,
+            subject: c.timings?.[sec]?.subject || '',
+            days: c.timings?.[sec]?.days || [],
+            start: c.timings?.[sec]?.start || '',
+            end: c.timings?.[sec]?.end || '',
+            medium: c.timings?.[sec]?.medium || 'en',
+          })),
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })),
+    };
+  }
+
+  if (action === 'public.enquiry') {
+    if (body.website || body.botcheck) return { ok: true, id: 'ok' };
+    const name = String(body.name || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const phone10 = phoneKey(body.phone);
+    const className = String(body.className || '').trim().slice(0, 60);
+    const batch = String(body.batch || '').trim().slice(0, 60);
+    const noteText = String(body.note || '').trim().slice(0, 400);
+    if (!name) throw new HttpError(400, 'Please enter student name.');
+    if (!/^[6-9]\d{9}$/.test(phone10)) throw new HttpError(400, 'Please enter a valid 10-digit mobile number.');
+
+    const recent = await db.collection('leads').findOne({
+      instituteId,
+      phoneKey: phone10,
+      updatedAt: { $gte: new Date(Date.now() - 10 * 60 * 1000) },
+    });
+    if (recent) throw new HttpError(429, 'Your enquiry was already received. The institute will call you soon.');
+
+    const id = newId();
+    const note = [batch ? `Preferred batch: ${batch}` : '', noteText].filter(Boolean).join(' · ').slice(0, 500);
+    const doc = {
+      _id: docId(instituteId, id),
+      id,
+      instituteId,
+      name,
+      phone: phone10,
+      phoneKey: phone10,
+      className,
+      source: 'Online form',
+      note,
+      followUp: today(),
+      status: 'new',
+      createdAt: today(),
+      updatedAt: new Date(),
+    };
+    await db.collection('leads').insertOne(doc);
+    return { ok: true, id, instituteName: instName };
+  }
+
+  throw new HttpError(400, 'Unknown action.');
+}
+
 /* ───────── handler ───────── */
 
 export async function handle(body, req) {
@@ -953,6 +1188,9 @@ export async function handle(body, req) {
   if (!isConfigured()) throw new HttpError(503, 'The database is not set up (MONGODB_URI is missing).');
   const db = await getDb();
   if (action === 'login') return login(db, body);
+  if (action === 'public.institute' || action === 'public.enquiry' || action === 'public.referralCheck') {
+    return publicAction(db, action, body);
+  }
 
   const session = await sessionOf(req, db);
   if (action === 'me') return { user: await withPrefs(db, session.user) };

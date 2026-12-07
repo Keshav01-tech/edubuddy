@@ -539,6 +539,8 @@ if (!window.__away) { fbq('init', '677875594676625'); fbq('track', 'PageView'); 
             <input type="hidden" name="access_key" value="98474fca-20d3-4e56-b11c-b5544b1b584c">
             <input type="hidden" name="subject" value="New free trial request from the EduBuddy website">
             <input type="hidden" name="from_name" value="EduBuddy website">
+            <input type="hidden" name="referral_code" id="f-ref" value="">
+            <p id="ref-banner" hidden style="margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#eef3ff;color:#1b49b8;font-size:13px;font-weight:500;"></p>
             <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true">
             <div class="field"><label for="f-name">Your name</label>
               <input id="f-name" name="name" type="text" autocomplete="name" placeholder="e.g. Rajesh Sharma" required aria-describedby="f-name-err">
@@ -662,6 +664,33 @@ if (!window.__away) { fbq('init', '677875594676625'); fbq('track', 'PageView'); 
     document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(timer); else schedule(); });
 
     setPlaying(!still);
+  })();
+
+  // Referral code (?ref=EDU-...) capture + optional partner name lookup.
+  (function () {
+    try {
+      var params = new URLSearchParams(location.search);
+      var code = (params.get('ref') || '').trim();
+      if (code) localStorage.setItem('edubuddy_ref', code);
+      else code = localStorage.getItem('edubuddy_ref') || '';
+      if (!code) return;
+      var input = document.getElementById('f-ref');
+      var banner = document.getElementById('ref-banner');
+      if (input) input.value = code;
+      if (banner) {
+        banner.textContent = 'Referral applied (' + code + ') — priority setup included';
+        banner.hidden = false;
+      }
+      if (/^EDU-/i.test(code)) {
+        fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'public.referralCheck', code: code })
+        }).then(function (r) { return r.json(); }).then(function (d) {
+          if (d && d.valid && banner) banner.textContent = 'Referred by ' + d.instituteName + ' (' + d.code + ') — priority setup included';
+        }).catch(function () {});
+      }
+    } catch (e) {}
   })();
 
   // Meta Pixel: count a lead once the free trial form has really been sent (system.js shows data-sent only then).

@@ -11,10 +11,14 @@ import {
   MapPin,
   Sparkles,
   Camera,
+  Link2,
+  QrCode,
+  Copy,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { AppHeader } from '../components/AppHeader';
 import { useClassroom } from '../services/classroom';
+import { QrShareModal, joinUrlFor } from '../components/QrShareModal';
 
 const field = 'w-full h-11 px-3.5 text-sm bg-white rounded-xl ring-1 ring-neutral-200 focus:outline-none focus:ring-2 focus:ring-brand-400 placeholder:text-neutral-400 text-neutral-800 transition-shadow';
 
@@ -41,6 +45,26 @@ export default function Profile() {
 
   const [savedNotice, setSavedNotice] = useState(false);
   const [logoError, setLogoError] = useState('');
+  const [slugDraft, setSlugDraft] = useState(() => room.slug || '');
+  const [slugStatus, setSlugStatus] = useState({ saving: false, error: '', saved: false });
+  const [shareOpen, setShareOpen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  React.useEffect(() => {
+    if (room.slug && !slugDraft) setSlugDraft(room.slug);
+  }, [room.slug]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const savePublicSlug = async () => {
+    setSlugStatus({ saving: true, error: '', saved: false });
+    try {
+      const saved = await room.saveSlug(slugDraft);
+      setSlugDraft(saved);
+      setSlugStatus({ saving: false, error: '', saved: true });
+      setTimeout(() => setSlugStatus((s) => ({ ...s, saved: false })), 2500);
+    } catch (err) {
+      setSlugStatus({ saving: false, error: err.message || 'Could not update link.', saved: false });
+    }
+  };
 
   const update = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -383,6 +407,71 @@ export default function Profile() {
             </button>
           </div>
         </form>
+
+        {/* Public Admission Enquiry Link */}
+        <section className="mt-6 bg-white rounded-3xl shadow-card p-5 sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-neutral-400 flex items-center gap-2">
+                <Link2 className="w-4 h-4 text-brand-600" /> Public Admission Enquiry Link
+              </h2>
+              <p className="mt-1 text-xs text-neutral-500">
+                Share this link in your Instagram bio, Google Maps, or pamphlets. Every enquiry lands directly in your Leads page.
+              </p>
+            </div>
+            {room.slug && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(joinUrlFor(room.slug)).then(() => {
+                      setCopiedLink(true);
+                      setTimeout(() => setCopiedLink(false), 1800);
+                    });
+                  }}
+                  className="h-9 px-3 rounded-xl ring-1 ring-neutral-200 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 inline-flex items-center gap-1.5"
+                >
+                  {copiedLink ? <><Check className="w-3.5 h-3.5 text-[#17653a]" /> Copied</> : <><Copy className="w-3.5 h-3.5" /> Copy link</>}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShareOpen(true)}
+                  className="h-9 px-3.5 rounded-xl bg-[#005a9c] hover:bg-[#1b365d] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                >
+                  <QrCode className="w-3.5 h-3.5" /> QR Poster
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-4 flex flex-col sm:flex-row gap-2">
+            <div className="flex-1 flex items-center rounded-xl ring-1 ring-neutral-200 bg-neutral-50 overflow-hidden focus-within:ring-2 focus-within:ring-brand-400">
+              <span className="pl-3.5 pr-1 text-xs font-mono text-neutral-500 shrink-0">/join/</span>
+              <input
+                className="h-11 w-full bg-transparent pr-3 text-sm font-mono text-neutral-900 focus:outline-none"
+                value={slugDraft}
+                onChange={(e) => {
+                  setSlugDraft(e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-'));
+                  setSlugStatus((s) => ({ ...s, error: '' }));
+                }}
+                placeholder="your-institute-name"
+                aria-label="Custom enquiry link slug"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={savePublicSlug}
+              disabled={slugStatus.saving || !slugDraft.trim()}
+              className="h-11 px-4 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-semibold shrink-0 disabled:opacity-50"
+            >
+              {slugStatus.saving ? 'Saving…' : 'Save link'}
+            </button>
+          </div>
+          {slugStatus.error && <p className="mt-2 text-xs font-medium text-rose-600">{slugStatus.error}</p>}
+          {slugStatus.saved && <p className="mt-2 text-xs font-medium text-[#17653a]">Public link updated!</p>}
+        </section>
+
+        <QrShareModal open={shareOpen} onClose={() => setShareOpen(false)} slug={room.slug} institute={{ ...room.institute, ...form }} />
       </main>
     </div>
   );

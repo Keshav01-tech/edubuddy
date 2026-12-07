@@ -8,7 +8,7 @@ import { callDb } from '../services/cloud';
 const field = 'w-full h-12 px-4 text-base bg-white rounded-xl ring-1 ring-neutral-200 focus:outline-none focus:ring-2 focus:ring-[#005a9c] placeholder:text-neutral-400';
 
 function AdminForm({ onDone, onCancel }) {
-  const [draft, setDraft] = useState(() => ({ name: '', institute: '', loginId: '', password: suggestPassword() }));
+  const [draft, setDraft] = useState(() => ({ name: '', institute: '', loginId: '', password: suggestPassword(), referredBy: '' }));
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const set = (key) => (e) => { setError(''); setDraft((d) => ({ ...d, [key]: e.target.value })); };
@@ -48,6 +48,10 @@ function AdminForm({ onDone, onCancel }) {
             <RefreshCw className="w-4 h-4" />
           </button>
         </div>
+      </label>
+      <label className="block">
+        <span className="mb-1 block text-xs font-semibold text-neutral-600">Referred by code (optional)</span>
+        <input className={`${field} font-mono uppercase`} value={draft.referredBy} onChange={set('referredBy')} placeholder="e.g. EDU-KMC123" />
       </label>
       {error && <p className="text-sm font-medium text-rose-600">{error}</p>}
       <div className="flex gap-2 pt-1">
@@ -203,6 +207,18 @@ export default function SuperAdmin() {
                     <dd className="flex-1 min-w-0 truncate font-mono text-neutral-900">{admin.password || 'Saved in the database'}</dd>
                     <CopyButton text={admin.password || ''} />
                   </div>
+                  {admin.referralCode && (
+                    <div className="flex items-center gap-2">
+                      <dt className="w-20 shrink-0 text-xs text-neutral-500">Referral</dt>
+                      <dd className="flex-1 min-w-0 truncate font-mono text-neutral-900">
+                        {admin.referralCode}
+                        <span className="ml-2 font-sans text-xs text-neutral-500">
+                          · {admin.referralsCount || 0} referred{admin.referredBy ? ` · via ${admin.referredBy}` : ''}
+                        </span>
+                      </dd>
+                      <CopyButton text={admin.referralCode} />
+                    </div>
+                  )}
                 </dl>
 
                 <div className="mt-2 flex justify-end gap-1">

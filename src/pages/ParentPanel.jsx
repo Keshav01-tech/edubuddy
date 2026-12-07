@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, ClipboardList, ListChecks, CalendarDays, Wallet, BookOpen, FileText, Image as ImageIcon, Link2, RefreshCw } from 'lucide-react';
+import { LogOut, ClipboardList, ListChecks, CalendarDays, Wallet, BookOpen, FileText, Image as ImageIcon, Link2, RefreshCw, Award } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { callDb } from '../services/cloud';
 import { formatMoney, formatDate } from '../services/classroom';
 import { openNoteFile, formatSize } from '../services/notes';
 import { ParentQuizzes } from '../components/ParentQuizzes';
 import { NoteContent } from '../components/NoteContent';
+import { ProgressCardModal } from '../components/ProgressCardModal';
 import { LogoMark } from '../components/Logo';
 import { Spinner } from '../components/Spinner';
 import { useT, LanguageSwitch } from '../i18n';
@@ -244,6 +245,7 @@ export default function ParentPanel() {
   const [error, setError] = useState('');
   const [childId, setChildId] = useState('');
   const [busy, setBusy] = useState(false);
+  const [cardOpen, setCardOpen] = useState(false);
 
   const load = async () => {
     setBusy(true); setError('');
@@ -320,6 +322,20 @@ export default function ParentPanel() {
               </div>
             )}
 
+            <section className="flex items-center justify-between gap-3 rounded-3xl bg-gradient-to-r from-[#0b1b36] to-[#1b365d] p-4 sm:p-5 text-white">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">{t('Progress card & certificate')}</p>
+                <p className="text-xs text-blue-100/85">{t('Download or share on WhatsApp status and family groups.')}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCardOpen(true)}
+                className="h-10 shrink-0 rounded-xl bg-white px-3.5 text-xs sm:text-sm font-semibold text-[#0b1b36] hover:bg-blue-50 inline-flex items-center gap-1.5"
+              >
+                <Award className="w-4 h-4 text-[#005a9c]" /> {t('Open card')}
+              </button>
+            </section>
+
             <Card icon={ClipboardList} title={t('Test marks')}><Marks tests={child.tests} /></Card>
             <Card icon={ListChecks} title={t('Practice quizzes')}>
               <ParentQuizzes key={child.id} child={child} onChanged={() => callDb('parent.load').then(setData).catch(() => {})} />
@@ -327,6 +343,13 @@ export default function ParentPanel() {
             <Card icon={CalendarDays} title={t('Attendance')}><Attendance key={child.id} entries={child.attendance} /></Card>
             <Card icon={Wallet} title={t('Fees')}><Fees child={child} /></Card>
             <Card icon={BookOpen} title={t('Notes')}><Notes notes={notes} /></Card>
+
+            <ProgressCardModal
+              open={cardOpen}
+              onClose={() => setCardOpen(false)}
+              child={child}
+              institute={data?.institute}
+            />
           </>
         )}
       </main>

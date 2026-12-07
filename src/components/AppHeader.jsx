@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   Settings, LogOut, FileText, CalendarCheck, Wallet, Inbox, Menu, X, Users, GraduationCap, LayoutDashboard,
   Building2, Sparkles, Plus, ChevronDown, FolderOpen, CalendarDays, ArrowRight, UserCog, Presentation, ScanLine, ConciergeBell,
-  ClipboardList, BookOpen, ListChecks,
+  ClipboardList, ClipboardCheck, BookOpen, ListChecks, PhoneCall,
 } from 'lucide-react';
 import { useClassroom, todayISO } from '../services/classroom';
 import { useAuth } from '../context/AuthContext';
@@ -16,16 +16,19 @@ const ICON_BUTTON = 'h-10 w-10 grid place-items-center rounded-xl text-neutral-5
 
 const PAGE_TITLES = {
   '/dashboard': ['Dashboard', 'Overview'],
+  '/assistant': ['Ask EduBuddy', 'AI assistant'],
   '/students': ['Students', 'Institute'],
   '/classes': ['Classes & batches', 'Institute'],
   '/attendance': ['Attendance', 'Institute'],
   '/fees': ['Fees', 'Institute'],
+  '/fee-calls': ['AI fee calls', 'Institute'],
   '/leads': ['Leads & inquiries', 'Institute'],
   '/teachers': ['Teachers & staff', 'Institute'],
   '/scan-receipt': ['Scan receipt', 'Front desk'],
   '/tests': ['Test generator', 'Teaching'],
   '/papers': ['My tests', 'Teaching'],
   '/marks': ['Test marks', 'Teaching'],
+  '/evaluate': ['Check answer sheets', 'Teaching'],
   '/quizzes': ['Practice quiz', 'Teaching'],
   '/notes': ['Notes', 'Teaching'],
   '/profile': ['Institute profile', 'Account'],
@@ -48,13 +51,16 @@ function useNavBadges() {
 
 function navGroups(b) {
   const teacher = b.room.isTeacher;
+  const ai = { to: '/assistant', label: 'Ask EduBuddy', icon: Sparkles, badge: 'AI' };
   if (b.room.isReceptionist) {
     // The front desk: fees first, with receipt scanning, then students and inquiries.
     return [{
       label: 'Front desk',
       items: [
+        ai,
         { to: '/scan-receipt', label: 'Scan receipt', icon: ScanLine, badge: 'AI' },
         { to: '/fees', label: 'Fees', icon: Wallet, count: b.owing || null, countTone: 'danger', countTitle: 'students with fees due' },
+        { to: '/fee-calls', label: 'AI fee calls', icon: PhoneCall, badge: 'AI' },
         { to: '/students', label: 'Students', icon: Users, count: b.room.students.length || null, countTone: 'muted' },
         { to: '/leads', label: 'Leads', icon: Inbox, count: b.due || null, countTone: 'warn', countTitle: 'follow-ups due' },
       ],
@@ -62,7 +68,7 @@ function navGroups(b) {
   }
   return [
     // Teachers have no dashboard: their panel starts at their own classes.
-    ...(teacher ? [] : [{ label: 'Overview', items: [{ to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true }] }]),
+    { label: 'Overview', items: [...(teacher ? [] : [{ to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true }]), ai] },
     {
       label: 'Institute',
       items: [
@@ -72,6 +78,7 @@ function navGroups(b) {
         ...(teacher ? [] : [
           { to: '/fees', label: 'Fees', icon: Wallet, count: b.owing || null, countTone: 'danger', countTitle: 'students with fees due' },
           { to: '/scan-receipt', label: 'Scan receipt', icon: ScanLine, badge: 'AI' },
+          { to: '/fee-calls', label: 'AI fee calls', icon: PhoneCall, badge: 'AI' },
         ]),
         { to: '/leads', label: 'Leads', icon: Inbox, count: b.due || null, countTone: 'warn', countTitle: 'follow-ups due' },
         ...(teacher ? [] : [{ to: '/teachers', label: 'Teachers', icon: UserCog, count: b.room.teachers.length || null, countTone: 'muted' }]),
@@ -83,6 +90,7 @@ function navGroups(b) {
         { to: '/tests', label: 'Test generator', icon: FileText, badge: 'AI' },
         { to: '/papers', label: 'My tests', icon: FolderOpen },
         { to: '/marks', label: 'Test marks', icon: ClipboardList },
+        { to: '/evaluate', label: 'Check answers', icon: ClipboardCheck, badge: 'AI' },
         { to: '/quizzes', label: 'Practice quiz', icon: ListChecks },
         { to: '/notes', label: 'Notes', icon: BookOpen },
       ],

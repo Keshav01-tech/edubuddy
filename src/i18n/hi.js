@@ -331,6 +331,18 @@ const hi = {
   "Add the 10-digit parent phone first. The parent signs in with it.": "पहले अभिभावक का 10 अंकों का फ़ोन नंबर डालें। वे इसी से लॉगिन करेंगे।",
   "Type each mark and press Enter for the next student.": "अंक लिखें और अगले छात्र के लिए Enter दबाएँ।",
   "{done} of {total} marked": "{total} में से {done} के अंक भरे",
+  "Shareable card": "शेयर करने योग्य कार्ड",
+  "Progress card & certificate": "प्रगति कार्ड और प्रमाणपत्र",
+  "Download or share on WhatsApp status and family groups.": "डाउनलोड करें या WhatsApp स्टेटस और परिवार के ग्रुप में शेयर करें।",
+  "Open card": "कार्ड खोलें",
+  "Progress report": "प्रगति रिपोर्ट",
+  "Certificate": "प्रमाणपत्र",
+  "Month": "महीना",
+  "Certificate title": "प्रमाणपत्र शीर्षक",
+  "Preparing card…": "कार्ड तैयार हो रहा है…",
+  "Save image": "इमेज सेव करें",
+  "Share card": "कार्ड शेयर करें",
+  "Close": "बंद करें",
 };
 
 export default hi;

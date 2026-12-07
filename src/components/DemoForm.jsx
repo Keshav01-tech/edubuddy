@@ -39,6 +39,18 @@ export function DemoForm({ source = 'website', onTryDemo }) {
   const [botcheck, setBotcheck] = useState(false);
   const [status, setStatus] = useState('idle'); // idle | sending | done
   const [error, setError] = useState('');
+  const [refCode] = useState(() => {
+    try {
+      const fromUrl = new URLSearchParams(window.location.search).get('ref') || '';
+      if (fromUrl) {
+        localStorage.setItem('edubuddy_ref', fromUrl);
+        return fromUrl;
+      }
+      return localStorage.getItem('edubuddy_ref') || '';
+    } catch {
+      return '';
+    }
+  });
 
   const set = (key) => (event) => { setError(''); setForm((f) => ({ ...f, [key]: event.target.value })); };
   const toggleNeed = (need) => setForm((f) => ({
@@ -70,6 +82,7 @@ export function DemoForm({ source = 'website', onTryDemo }) {
           interested_in: form.needs.join(', ') || '—',
           problem: form.message.trim() || '—',
           page: source,
+          ...(refCode ? { referral_code: refCode } : {}),
           botcheck: false,
         }),
       });
@@ -118,6 +131,11 @@ export function DemoForm({ source = 'website', onTryDemo }) {
     <form onSubmit={submit} noValidate className="space-y-4">
       {/* honeypot: real people never see or fill this */}
       <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" className="hidden" checked={botcheck} onChange={(e) => setBotcheck(e.target.checked)} />
+      {refCode && (
+        <p className="rounded-lg bg-[#eef3ff] px-3 py-2 text-xs font-medium text-[#2457d6]">
+          Referral applied: <span className="font-mono font-semibold">{refCode}</span>
+        </p>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field title="Your name">

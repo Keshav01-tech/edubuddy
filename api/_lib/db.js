@@ -39,6 +39,11 @@ async function ensureIndexes(db) {
     db.collection('attendance').createIndex({ instituteId: 1, date: 1 }),
     db.collection('leads').createIndex({ instituteId: 1, createdAt: -1 }),
     db.collection('papers').createIndex({ instituteId: 1, ownerId: 1, created_at: -1 }),
+    db.collection('evaluations').createIndex({ instituteId: 1, createdAt: -1 }),
+    db.collection('answerSheets').createIndex({ instituteId: 1, evaluationId: 1 }),
+    db.collection('answerPages').createIndex({ instituteId: 1, evaluationId: 1 }),
+    db.collection('answerPages').createIndex({ instituteId: 1, id: 1 }),
+    db.collection('assistantChats').createIndex({ instituteId: 1, userId: 1, updatedAt: -1 }),
   ]);
 }
 

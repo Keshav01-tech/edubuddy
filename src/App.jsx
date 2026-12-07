@@ -19,6 +19,11 @@ const TestPage = lazy(() => import('./pages/TestPage'));
 const Papers = lazy(() => import('./pages/Papers'));
 const Attendance = lazy(() => import('./pages/Attendance'));
 const Students = lazy(() => import('./pages/Students'));
+const StudentDetail = lazy(() => import('./pages/StudentDetail'));
+const Assistant = lazy(() => import('./pages/Assistant'));
+const Evaluate = lazy(() => import('./pages/Evaluate'));
+const EvaluateWork = lazy(() => import('./pages/EvaluateWork'));
+const FeeCalls = lazy(() => import('./pages/FeeCalls'));
 const Classes = lazy(() => import('./pages/Classes'));
 const Fees = lazy(() => import('./pages/Fees'));
 const SettingsPage = lazy(() => import('./pages/Settings'));
@@ -32,6 +37,7 @@ const Marks = lazy(() => import('./pages/Marks'));
 const Notes = lazy(() => import('./pages/Notes'));
 const Quizzes = lazy(() => import('./pages/Quizzes'));
 const ParentPanel = lazy(() => import('./pages/ParentPanel'));
+const JoinInstitute = lazy(() => import('./pages/JoinInstitute'));
 
 // The marketing home page is a static page (public/home.html, built with the kit in public/kit) so phones load it
 // without the app's JavaScript. Vercel serves it at "/"; a link inside the app to "/" loads it the same way.
@@ -138,6 +144,7 @@ export default function App() {
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/join/:slug" element={<JoinInstitute />} />
             <Route path="/" element={<StaticHome />} />
             <Route path="/mobile" element={<MobileLandingPage />} />
             <Route path="/landing" element={<MobileLandingPage />} />
@@ -149,14 +156,19 @@ export default function App() {
             <Route path="/tests" element={<StaffRoute><TestGenerator /></StaffRoute>} />
             <Route path="/papers" element={<StaffRoute><Papers /></StaffRoute>} />
             <Route path="/marks" element={<StaffRoute><Marks /></StaffRoute>} />
+            <Route path="/evaluate" element={<StaffRoute><Evaluate /></StaffRoute>} />
+            <Route path="/evaluate/:id" element={<StaffRoute><EvaluateWork /></StaffRoute>} />
             <Route path="/notes" element={<StaffRoute><Notes /></StaffRoute>} />
             <Route path="/quizzes" element={<StaffRoute><Quizzes /></StaffRoute>} />
             <Route path="/parent" element={<ParentRoute><ParentPanel /></ParentRoute>} />
             <Route path="/scan-receipt" element={<ReceiptRoute><ScanReceipt /></ReceiptRoute>} />
             <Route path="/attendance" element={<StaffRoute><Attendance /></StaffRoute>} />
             <Route path="/students" element={<ProtectedRoute><Students /></ProtectedRoute>} />
+            <Route path="/students/:id" element={<ProtectedRoute><StudentDetail /></ProtectedRoute>} />
+            <Route path="/assistant" element={<ProtectedRoute><Assistant /></ProtectedRoute>} />
             <Route path="/classes" element={<StaffRoute><Classes /></StaffRoute>} />
             <Route path="/fees" element={<ReceiptRoute><Fees /></ReceiptRoute>} />
+            <Route path="/fee-calls" element={<ReceiptRoute><FeeCalls /></ReceiptRoute>} />
             <Route path="/teachers" element={<AdminRoute><Teachers /></AdminRoute>} />
             <Route path="/leads" element={<ProtectedRoute><Leads /></ProtectedRoute>} />
             <Route path="/profile" element={<AdminRoute><Profile /></AdminRoute>} />

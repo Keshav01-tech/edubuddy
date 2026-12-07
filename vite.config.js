@@ -10,9 +10,9 @@ function readBody(req) {
   })
 }
 
-// Local stand-in for the Vercel /api/whatsapp route: runs the real handler with a small req/res shim.
+// Local stand-in for the Vercel /api/whatsapp and /api/assistant routes: runs the real handler with a small req/res shim.
 function apiDev() {
-  const routes = { '/api/whatsapp': '/api/whatsapp.js' }
+  const routes = { '/api/whatsapp': '/api/whatsapp.js', '/api/assistant': '/api/assistant.js', '/api/evaluate': '/api/evaluate.js', '/api/calls': '/api/calls.js' }
   return {
     name: 'api-dev',
     configureServer(server) {
@@ -80,6 +80,8 @@ export default defineConfig(({ mode }) => {
   if (env.AUTH_SECRET) process.env.AUTH_SECRET = env.AUTH_SECRET
   // Twilio keys for WhatsApp absence alerts, read by api/whatsapp.js.
   Object.keys(env).filter((k) => k.startsWith('TWILIO_')).forEach((k) => { process.env[k] = env[k] })
+  // Vobiz AI fee calls (api/calls.js).
+  ;['VOBIZ_AUTH_ID', 'VOBIZ_AUTH_TOKEN', 'VOBIZ_FROM_NUMBER', 'VOICE_BRIDGE_URL', 'CALLS_SECRET', 'PUBLIC_BASE_URL', 'CRON_SECRET'].forEach((k) => { if (env[k]) process.env[k] = env[k] })
   // Receipt photos are read on the server with this key.
   if (env.OPENAI_API_KEY || env.VITE_OPENAI_API_KEY) process.env.OPENAI_API_KEY = env.OPENAI_API_KEY || env.VITE_OPENAI_API_KEY
   return {

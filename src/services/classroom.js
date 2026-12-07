@@ -29,6 +29,8 @@ const EMPTY = {
   batchAttendance: {},
   payments: [],
   school: '',
+  slug: '',
+  referral: null,
   institute: EMPTY_INSTITUTE,
   nextReceipt: 1,
   classes: [],
@@ -114,6 +116,8 @@ const fromServer = (res) => ({
   batchAttendance: res.batchAttendance || {},
   institute: { ...EMPTY_INSTITUTE, ...(res.institute || {}) },
   school: res.school || '',
+  slug: res.slug || '',
+  referral: res.referral || null,
   nextReceipt: res.nextReceipt || 1,
 });
 
@@ -292,6 +296,12 @@ function createStore(signedIn) {
     subscribe: (listener) => { listeners.add(listener); return () => listeners.delete(listener); },
     get: () => snapshot,
     update,
+    // Loads again from the server (after a change made outside this store), unless local changes are still unsaved.
+    reload: () => {
+      if (!signedIn || disposed || status.loading || sending || pending.size || pendingInstitute) return false;
+      loadNow();
+      return true;
+    },
     retry: () => {
       if (loadFailed) { loadNow(); return; }
       if (status.sync === 'error' && !status.loading) { setStatus({ sync: 'saving' }); flush(); }
@@ -422,6 +432,7 @@ export function useClassroom() {
     syncState: snap.sync,
     syncError: snap.error,
     retrySync: store.retry,
+    reload: store.reload,
     isTeacher,
     isReceptionist,
     teacher,
@@ -433,6 +444,8 @@ export function useClassroom() {
     legacyAttendance,
     payments: isTeacher ? [] : data.payments,
     school: institute.name || data.school || '',
+    slug: data.slug || '',
+    referral: data.referral || null,
     institute,
     classes: visibleClasses,
 
@@ -669,6 +682,16 @@ export function useClassroom() {
         institute: next,
         school: next.name || d.school,
       };
+    }),
+    saveSlug: adminOnly(async (nextSlug) => {
+      const cleaned = String(nextSlug || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 48);
+      await callDb('sync', { institute: { slug: cleaned } });
+      update(() => ({ slug: cleaned }));
+      return cleaned;
     }),
 
     // Enquiries are tied to a class, so a teacher sees those for the classes they take.
