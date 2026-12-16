@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EduBuddy · Har shaam yahi kahani? (test)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="/hero/evening-wide.webp" media="(min-width: 768px)">
+<link rel="preload" as="image" href="/hero/evening-tall.webp" media="(max-width: 767px)">
+<style>
+:root {
+  --ink: #0b1b36; --muted: #5d6a7e; --blue: #2457d6; --line: rgba(255,255,255,.14);
+  --font: "Host Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --hand: "Segoe Script", "Bradley Hand", "Comic Sans MS", cursive;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 400 16px/1.5 var(--font); color: #fff; background: #0c0f16; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+h1, h2, p { margin: 0; }
+
+/* top bar */
+.bar { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; gap: 16px; height: 68px; padding: 0 clamp(16px, 4vw, 48px);
+  background: linear-gradient(rgba(8,10,16,.55), transparent); }
+.logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -.02em; }
+.logo svg { width: 30px; height: 30px; border-radius: 8px; }
+.bar__end { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.bar__login { padding: 8px 12px; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.85); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 22px; border-radius: 999px; font: 700 15.5px/1 var(--font); background: var(--blue); color: #fff; box-shadow: 0 10px 24px -10px rgba(36,87,214,.9); white-space: nowrap; transition: transform .15s ease, background .15s ease; }
+.btn:hover { background: #1b49b8; transform: translateY(-1px); }
+.btn--sm { height: 40px; padding: 0 16px; font-size: 14px; }
+.btn--ghost { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+.btn--ghost:hover { background: rgba(255,255,255,.18); }
+
+/* the story: a tall track with a sticky stage; without the script it is one screen */
+.story { position: relative; height: 100vh; height: 100svh; }
+.is-live .story { height: 520vh; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.bg { position: absolute; inset: -3%; background-size: cover; background-position: 62% 50%; will-change: transform, opacity; }
+.bg--eve { background-image: url(/hero/evening-wide.webp); }
+.bg--night { background-image: url(/hero/evening-wide.webp); opacity: 0; filter: brightness(.5) saturate(.45) contrast(1.05); }
+.wash { position: absolute; inset: 0; pointer-events: none; }
+.wash--warm { background: radial-gradient(60% 70% at 70% 55%, rgba(255,170,80,.18), transparent 70%); mix-blend-mode: soft-light; }
+.wash--cool { opacity: 0; background: linear-gradient(180deg, rgba(40,70,150,.35), rgba(15,25,60,.45)); mix-blend-mode: multiply; }
+.wash--read { background: linear-gradient(90deg, rgba(8,10,18,.86) 0%, rgba(8,10,18,.62) 32%, rgba(8,10,18,.08) 58%, transparent 70%), linear-gradient(0deg, rgba(8,10,18,.5), transparent 30%); }
+.vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 220px 60px rgba(0,0,0,.55); }
+
+/* words */
+.words { position: absolute; z-index: 20; left: clamp(20px, 6vw, 96px); top: 50%; width: min(520px, 44vw); transform: translateY(-46%); }
+.scene { position: absolute; inset: 0 auto auto 0; width: 100%; }
+.scene + .scene { opacity: 0; visibility: hidden; }
+.time { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); font-size: 13.5px; font-weight: 600; letter-spacing: .02em; }
+.time::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #ffb547; }
+.scene--ai .time::before, .scene--work .time::before { background: #a98bff; }
+.scene--night .time::before { background: #7ec7ff; }
+.scene h1, .scene h2 { margin-top: 16px; font-size: clamp(36px, 4.6vw, 64px); line-height: 1.02; letter-spacing: -.035em; font-weight: 800; text-wrap: balance; }
+.scene p { margin-top: 16px; font-size: clamp(16px, 1.35vw, 19px); color: rgba(255,255,255,.78); max-width: 30em; }
+.scene .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.grad { background: linear-gradient(92deg, #8fb2ff, #c4a8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* clock */
+.clock { position: absolute; z-index: 20; right: clamp(16px, 4vw, 48px); top: 86px; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 14px; background: rgba(10,12,20,.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); font-variant-numeric: tabular-nums; }
+.clock svg { width: 26px; height: 26px; }
+.clock b { font-size: 18px; letter-spacing: .02em; }
+.clock span { font-size: 12px; color: rgba(255,255,255,.6); }
+
+/* objects that pile up */
+.obj { position: absolute; z-index: 8; pointer-events: none; will-change: transform, opacity; filter: drop-shadow(0 18px 24px rgba(0,0,0,.45)); }
+.obj img { display: block; width: 100%; height: auto; }
+.obj--copies { width: clamp(180px, 17vw, 300px); left: 41%; bottom: -4%; }
+.obj--register { width: clamp(240px, 22vw, 380px); right: 3%; bottom: -6%; }
+.obj--slip1 { width: clamp(90px, 8vw, 140px); left: 50%; top: 22%; }
+.obj--slip2 { width: clamp(80px, 7vw, 120px); left: 62%; top: 12%; }
+.obj--slip3 { width: clamp(80px, 7vw, 120px); left: 44%; top: 58%; }
+
+/* the orb */
+.orb { position: absolute; z-index: 12; left: 62%; top: 46%; width: clamp(130px, 13vw, 200px); aspect-ratio: 1; margin: calc(clamp(130px, 13vw, 200px) / -2) 0 0 calc(clamp(130px, 13vw, 200px) / -2); opacity: 0; transform: scale(.2); }
+.orb__glow { position: absolute; inset: -45%; border-radius: 50%; background: radial-gradient(circle, rgba(165,180,252,.65), rgba(244,114,182,.28) 45%, transparent 70%); filter: blur(20px); }
+.orb__ball { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; isolation: isolate; background: radial-gradient(circle at 50% 45%, #fff, #eef0ff 55%, #dfe3fb);
+  box-shadow: inset -8px -14px 30px rgba(67,56,202,.22), 0 30px 60px -18px rgba(99,102,241,.6), 0 0 80px rgba(236,72,153,.25); }
+.orb__ball::before { content: ""; position: absolute; inset: -8%; z-index: -1; filter: blur(7px) saturate(1.1); animation: spin 12s linear infinite;
+  background: radial-gradient(58% 34% at 62% 40%, rgba(67,56,202,.95), transparent 72%), radial-gradient(40% 26% at 46% 58%, rgba(147,51,234,.85), transparent 72%),
+    radial-gradient(34% 24% at 74% 26%, rgba(59,130,246,.8), transparent 70%), radial-gradient(38% 26% at 30% 74%, rgba(249,115,22,.85), transparent 72%),
+    radial-gradient(30% 22% at 22% 52%, rgba(236,72,153,.75), transparent 72%); }
+.orb__ball::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(circle at 32% 22%, rgba(255,255,255,.95), rgba(255,255,255,.45) 16%, transparent 36%), radial-gradient(circle at 50% 50%, transparent 58%, rgba(255,255,255,.55) 74%, rgba(255,255,255,.95) 100%); }
+.orb.is-busy .orb__ball::before { animation-duration: 1.6s; }
+.orb__ring { position: absolute; inset: -18%; border-radius: 50%; border: 1.5px solid rgba(196,168,255,.55); opacity: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* the phone */
+.phone { position: absolute; z-index: 14; right: clamp(24px, 7vw, 120px); top: 50%; width: clamp(210px, 17vw, 260px); aspect-ratio: 9 / 18.5; margin-top: calc(clamp(210px, 17vw, 260px) * -1.03);
+  border-radius: 34px; padding: 10px; background: #111522; box-shadow: 0 0 0 2px #2a2f3d, 0 40px 80px -24px rgba(0,0,0,.75); will-change: transform; }
+.phone__in { position: relative; height: 100%; border-radius: 26px; overflow: hidden; background: #f5f7fb; color: var(--ink); }
+.phone__notch { position: absolute; top: 8px; left: 50%; width: 70px; height: 20px; margin-left: -35px; border-radius: 99px; background: #111522; z-index: 3; }
+.scr { position: absolute; inset: 0; padding: 38px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+.scr + .scr { opacity: 0; }
+.scr__hd { font-size: 12px; font-weight: 600; color: var(--muted); }
+.missed { display: flex; align-items: baseline; gap: 8px; }
+.missed b { font-size: 46px; line-height: 1; letter-spacing: -.04em; color: #d23c3c; font-variant-numeric: tabular-nums; }
+.missed span { font-size: 13px; font-weight: 600; color: #d23c3c; }
+.call { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; background: #fff; box-shadow: 0 1px 0 rgba(11,27,54,.06); font-size: 13px; }
+.call i { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #fde8ea; color: #d23c3c; font-style: normal; font-size: 14px; }
+.call b { display: block; font-size: 13px; } .call small { color: var(--muted); font-size: 11.5px; }
+.ai-hd { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+.ai-hd .dot { width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #a5b4fc 40%, #7c3aed 75%); box-shadow: 0 4px 10px -4px #7c3aed; }
+.ai-hd em { margin-left: auto; font-style: normal; font-size: 11px; color: #16653a; background: #e8f5ec; padding: 2px 8px; border-radius: 99px; }
+.wave { display: flex; align-items: center; gap: 3px; height: 22px; }
+.wave i { flex: 1; height: 100%; border-radius: 2px; background: linear-gradient(#7c5cff, #2457d6); animation: wv 1.1s ease-in-out infinite; transform: scaleY(.3); }
+@keyframes wv { 50% { transform: scaleY(1); } }
+.bub { max-width: 88%; padding: 8px 11px; border-radius: 14px; font-size: 12.5px; line-height: 1.35; }
+.bub small { display: block; font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .6; }
+.bub--ai { background: #fff; border-bottom-left-radius: 4px; box-shadow: 0 1px 0 rgba(11,27,54,.06); }
+.bub--me { align-self: flex-end; background: var(--blue); color: #fff; border-bottom-right-radius: 4px; }
+.saved { padding: 7px 10px; border-radius: 10px; background: #e8f5ec; color: #16653a; font-size: 12px; font-weight: 600; }
+.note { margin-top: auto; padding: 12px; border-radius: 16px; background: rgba(255,255,255,.9); box-shadow: 0 10px 24px -12px rgba(11,27,54,.35); font-size: 12.5px; }
+.note b { display: block; font-size: 13.5px; }
+.lock { text-align: center; margin-top: 30px; } .lock b { display: block; font-size: 46px; font-weight: 300; letter-spacing: -.03em; } .lock span { font-size: 12px; color: var(--muted); }
+
+/* AI cards */
+.card { position: absolute; z-index: 13; padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,.96); color: var(--ink); box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); opacity: 0; will-change: transform, opacity; }
+.card__hd { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+.card__hd span { margin-left: auto; font-size: 11px; font-weight: 600; color: #5b3fd6; background: #efeaff; padding: 2px 8px; border-radius: 99px; }
+.card--check { width: clamp(230px, 19vw, 290px); left: 43%; top: 16%; }
+.card--paper { width: clamp(220px, 18vw, 270px); left: 47%; top: 55%; }
+.copy { padding: 8px 10px; border-radius: 8px; background: #fffef8; border: 1px solid #ece4cf; background-image: repeating-linear-gradient(transparent 0 21px, #e5ebf5 21px 22px); }
+.copy div { display: flex; align-items: center; justify-content: space-between; height: 22px; font-family: var(--hand); color: #1d3a8a; font-size: 12.5px; }
+.copy em { font-style: normal; color: #d23c3c; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+.copy svg { width: 16px; height: 12px; fill: none; stroke: #d23c3c; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 26; stroke-dashoffset: 26; }
+.score { margin-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
+.score b { font-family: var(--hand); color: #d23c3c; font-size: 20px; }
+.paper { padding: 10px 12px; border-radius: 8px; border: 1px solid #e3e8f1; }
+.paper h4 { margin: 0 0 6px; text-align: center; font-size: 12.5px; padding-bottom: 6px; border-bottom: 1.5px solid var(--ink); }
+.paper p { display: flex; gap: 6px; margin: 0 0 4px; font-size: 11.5px; line-height: 1.35; }
+.paper p b { flex: none; }
+.pdf { margin-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; color: #16653a; }
+.pdf span { padding: 4px 10px; border-radius: 99px; background: var(--ink); color: #fff; }
+
+/* the night report */
+.report { position: absolute; z-index: 16; left: 60%; top: 50%; width: clamp(300px, 27vw, 400px); padding: 20px 22px; border-radius: 22px; background: rgba(255,255,255,.97); color: var(--ink);
+  box-shadow: 0 40px 90px -24px rgba(0,0,0,.7); opacity: 0; }
+.report__hd { display: flex; align-items: center; gap: 10px; }
+.report__hd b { font-size: 16px; } .report__hd small { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
+.report__hd .dot { width: 34px; height: 34px; flex: none; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #a5b4fc 40%, #7c3aed 75%); box-shadow: 0 6px 14px -6px #7c3aed; }
+.rows { margin-top: 14px; display: grid; gap: 8px; }
+.row { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 12px; border-radius: 12px; background: #f4f6fb; font-size: 14px; }
+.row b { font-size: 22px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.row--big { background: #e8f5ec; } .row--big b { color: #16653a; font-size: 26px; }
+.report__ft { margin-top: 12px; font-size: 12.5px; color: var(--muted); text-align: center; }
+
+/* scroll hint */
+.hint { position: absolute; z-index: 20; left: 50%; bottom: 22px; transform: translateX(-50%); display: none; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: rgba(255,255,255,.7); }
+.is-live .hint { display: flex; }
+.hint i { width: 22px; height: 34px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.6); position: relative; }
+.hint i::after { content: ""; position: absolute; left: 50%; top: 7px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: #fff; animation: hint 1.6s ease-in-out infinite; }
+@keyframes hint { 60% { transform: translateY(9px); opacity: 0; } }
+
+/* after the story */
+.after { position: relative; padding: 96px clamp(20px, 6vw, 96px); background: #0c0f16; text-align: center; }
+.after h2 { font-size: clamp(30px, 4vw, 48px); letter-spacing: -.03em; line-height: 1.08; }
+.after p { margin: 14px auto 0; max-width: 560px; color: rgba(255,255,255,.7); font-size: 18px; }
+.after .cta { display: flex; justify-content: center; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+.tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 1000px; margin: 40px auto 0; text-align: left; }
+.tools a { padding: 16px; border-radius: 16px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); transition: background .15s ease; }
+.tools a:hover { background: rgba(255,255,255,.09); }
+.tools b { display: block; font-size: 15px; } .tools span { font-size: 13.5px; color: rgba(255,255,255,.6); }
+
+/* phones: the tall photos, words at the top, the tools below them */
+@media (max-width: 767px) {
+  .bg--eve { background-image: url(/hero/evening-tall.webp); background-position: 50% 60%; }
+  .bg--night { background-image: url(/hero/night-tall.webp); filter: brightness(.85) saturate(.8); background-position: 50% 60%; }
+  .wash--read { background: linear-gradient(180deg, rgba(8,10,18,.88) 0%, rgba(8,10,18,.7) 34%, rgba(8,10,18,.1) 56%, transparent 70%), linear-gradient(0deg, rgba(8,10,18,.55), transparent 30%); }
+  .bar__login { display: none; }
+  .words { left: 20px; right: 20px; width: auto; top: 84px; transform: none; }
+  .scene h1, .scene h2 { font-size: clamp(30px, 9vw, 40px); margin-top: 12px; }
+  .scene p { font-size: 15.5px; margin-top: 10px; }
+  .scene .cta { margin-top: 18px; }
+  .clock { top: auto; bottom: 18px; right: 16px; padding: 6px 10px; } .clock b { font-size: 15px; } .clock svg { width: 20px; height: 20px; }
+  .phone { right: 18px; top: auto; bottom: 64px; width: 150px; margin-top: 0; border-radius: 24px; padding: 7px; } .phone__in { border-radius: 18px; }
+  .scr { padding: 28px 9px 9px; gap: 6px; } .missed b { font-size: 32px; } .call { padding: 6px; font-size: 11px; } .call i { width: 22px; height: 22px; font-size: 11px; } .call b { font-size: 11px; } .call small { font-size: 10px; }
+  .bub { font-size: 10.5px; padding: 6px 8px; } .ai-hd { font-size: 11px; } .ai-hd .dot { width: 18px; height: 18px; } .wave { height: 16px; } .saved { font-size: 10px; padding: 5px 7px; }
+  .note { font-size: 10.5px; padding: 8px; } .note b { font-size: 11.5px; } .lock b { font-size: 32px; } .phone__notch { width: 50px; height: 14px; margin-left: -25px; top: 6px; }
+  .orb { left: 36%; top: 66%; width: 120px; margin: -60px 0 0 -60px; }
+  .obj--copies { width: 150px; left: 4%; bottom: 6%; } .obj--register { width: 180px; right: auto; left: 28%; bottom: -4%; }
+  .obj--slip1 { left: 8%; top: 56%; width: 80px; } .obj--slip2 { left: 52%; top: 54%; width: 70px; } .obj--slip3 { left: 30%; top: 72%; width: 70px; }
+  .card--check { left: 16px; top: auto; bottom: 236px; width: 200px; } .card--paper { left: 16px; top: auto; bottom: 64px; width: 186px; }
+  .card { padding: 10px 12px; } .card__hd { font-size: 11.5px; margin-bottom: 6px; } .copy div { font-size: 10.5px; height: 18px; } .copy { background-image: repeating-linear-gradient(transparent 0 17px, #e5ebf5 17px 18px); }
+  .paper p { font-size: 10px; } .paper h4 { font-size: 11px; } .score b { font-size: 16px; }
+  .report { left: 20px; top: auto; bottom: 70px; width: calc(100% - 40px); padding: 16px; }
+  .row { padding: 8px 10px; font-size: 13px; } .row b { font-size: 18px; } .row--big b { font-size: 21px; }
+  .tools { grid-template-columns: 1fr 1fr; }
+  .hint { bottom: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .orb__ball::before, .wave i, .hint i::after { animation: none; } }
+</style>
+
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '677875594676625'); fbq('track', 'PageView');
+</script>
+<!-- End Meta Pixel Code -->
+</head>
+<body>
+
+<header class="bar">
+  <a class="logo" href="/" aria-label="EduBuddy home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1b2b4d"/><circle cx="31" cy="32" r="15" fill="none" stroke="#fff" stroke-width="7"/><rect x="13.5" y="28.5" width="36" height="7" fill="#fff"/><rect x="31" y="35.5" width="23" height="23" fill="#1b2b4d"/><circle cx="41" cy="41" r="4" fill="#4d90e4"/></svg>EduBuddy</a>
+  <div class="bar__end">
+    <a class="bar__login" href="/login">Log in</a>
+    <a class="btn btn--sm" href="/#sign-up">Start free trial</a>
+  </div>
+</header>
+
+<main>
+  <section class="story" id="story" aria-label="Ek coaching owner ki shaam">
+    <div class="stage">
+      <div class="bg bg--eve" aria-hidden="true"></div>
+      <div class="bg bg--night" aria-hidden="true"></div>
+      <div class="wash wash--warm" aria-hidden="true"></div>
+      <div class="wash wash--cool" aria-hidden="true"></div>
+      <div class="wash wash--read" aria-hidden="true"></div>
+      <div class="vignette" aria-hidden="true"></div>
+
+      <!-- the pile that grows -->
+      <div class="obj obj--copies" aria-hidden="true"><img src="/hero/copies.webp" alt=""></div>
+      <div class="obj obj--register" aria-hidden="true"><img src="/hero/register.webp" alt=""></div>
+      <div class="obj obj--slip1" aria-hidden="true"><img src="/hero/slip.webp" alt=""></div>
+      <div class="obj obj--slip2" aria-hidden="true"><img src="/hero/slip.webp" alt=""></div>
+      <div class="obj obj--slip3" aria-hidden="true"><img src="/hero/slip.webp" alt=""></div>
+
+      <div class="orb" aria-hidden="true"><span class="orb__glow"></span><span class="orb__ring"></span><span class="orb__ball"></span></div>
+
+      <!-- the owner's phone -->
+      <div class="phone" aria-hidden="true">
+        <div class="phone__in">
+          <span class="phone__notch"></span>
+          <div class="scr scr--missed">
+            <span class="scr__hd">Recents</span>
+            <div class="missed"><b data-missed>23</b><span>missed calls</span></div>
+            <div class="call"><i>↙</i><span><b>Mrs. Sharma</b><small>Fees ke baare me · 6:52 pm</small></span></div>
+            <div class="call"><i>↙</i><span><b>Mr. Rao</b><small>Parent · 6:58 pm</small></span></div>
+            <div class="call"><i>↙</i><span><b>Kabir ke papa</b><small>Parent · 7:04 pm</small></span></div>
+          </div>
+          <div class="scr scr--ai">
+            <div class="ai-hd"><span class="dot"></span>EduBuddy AI<em>On call</em></div>
+            <div class="wave"><i></i><i style="animation-delay:.1s"></i><i style="animation-delay:.25s"></i><i style="animation-delay:.05s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.15s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.35s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.25s"></i></div>
+            <div class="bub bub--ai"><small>AI · Mrs. Sharma</small>Namaste! Aarav ki ₹4,500 fees baaki hai. Kab tak jama kar paayenge?</div>
+            <div class="bub bub--me"><small>Mrs. Sharma</small>Friday tak kar dungi.</div>
+            <div class="saved">✓ Wada note kiya: Friday</div>
+          </div>
+          <div class="scr scr--done">
+            <div class="lock"><b>9:00</b><span>Tuesday</span></div>
+            <div class="note"><b>EduBuddy</b>Aaj ki report taiyar hai. Sab kaam ho gaya ✓</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI at work -->
+      <div class="card card--check" aria-hidden="true">
+        <div class="card__hd">Copies jaanchi ja rahi hain<span>AI</span></div>
+        <div class="copy">
+          <div>2Mg + O₂ → 2MgO <em><svg viewBox="0 0 24 18"><path d="M2 10l6 6L22 2"/></svg>2/2</em></div>
+          <div>i = r (reflection) <em><svg viewBox="0 0 24 18"><path d="M2 10l6 6L22 2"/></svg>3/3</em></div>
+          <div>f = R/2 = 15 cm <em><svg viewBox="0 0 24 18"><path d="M2 10l6 6L22 2"/></svg>5/5</em></div>
+        </div>
+        <div class="score"><span>Aarav Verma · Science</span><b>42/50</b></div>
+      </div>
+      <div class="card card--paper" aria-hidden="true">
+        <div class="card__hd">Kal ka test paper<span>AI</span></div>
+        <div class="paper">
+          <h4>Class 10 · Science · 40 marks</h4>
+          <p><b>Q1.</b>State the laws of reflection.</p>
+          <p><b>Q2.</b>Why is a concave mirror used in torches?</p>
+          <p><b>Q3.</b>Find the focal length when R = 30 cm.</p>
+        </div>
+        <div class="pdf">✓ Answer key ready<span>PDF</span></div>
+      </div>
+
+      <!-- 9 pm -->
+      <div class="report" aria-hidden="true">
+        <div class="report__hd"><span class="dot"></span><b>Aaj raat ki report<small>Sab kaam EduBuddy ke AI ne kiya</small></b></div>
+        <div class="rows">
+          <div class="row row--big"><span>Fees ka wada</span><b data-count="38500" data-rupee>₹0</b></div>
+          <div class="row"><span>Parents se baat</span><b data-count="31">0</b></div>
+          <div class="row"><span>Copies jaanchi</span><b data-count="46">0</b></div>
+          <div class="row"><span>Test papers taiyar</span><b data-count="3">0</b></div>
+        </div>
+        <p class="report__ft">Aapne ek bhi call nahi kiya.</p>
+      </div>
+
+      <!-- the words, one scene at a time -->
+      <div class="words">
+        <div class="scene scene--eve">
+          <span class="time">Shaam 7:00 baje</span>
+          <h1>Har shaam yahi kahani?</h1>
+          <p>Parents ke 23 missed calls. 46 copies jaanchni hain. Aur fees ka hisaab abhi baaki hai.</p>
+          <div class="cta"><a class="btn" href="/#sign-up">Start free trial</a></div>
+        </div>
+        <div class="scene scene--pile" aria-hidden="true">
+          <span class="time">7:20 baje</span>
+          <h2>Kaam badhta hi jaata hai.</h2>
+          <p>Ek call khatam, do aur aa gaye. Copies ka dher ooncha hota ja raha hai.</p>
+        </div>
+        <div class="scene scene--ai" aria-hidden="true">
+          <span class="time">7:40 baje</span>
+          <h2>Ab ye kaam <span class="grad">EduBuddy ka AI</span> karega.</h2>
+          <p>Calls, copies, test papers aur receipts. Sab AI ke paas.</p>
+        </div>
+        <div class="scene scene--work" aria-hidden="true">
+          <span class="time">8:15 baje</span>
+          <h2>AI kaam par hai.</h2>
+          <p>Parents se Hinglish me baat. Copies par marks. Kal ka test paper. Aap bas dekhiye.</p>
+        </div>
+        <div class="scene scene--night" aria-hidden="true">
+          <span class="time">Raat 9:00 baje</span>
+          <h2>Shaam aapki. <span class="grad">Kaam AI ka.</span></h2>
+          <p>Aaj ka saara hisaab taiyar hai. 14 din free me aazmaaiye.</p>
+          <div class="cta"><a class="btn" href="/#sign-up">Start free trial</a><a class="btn btn--ghost" href="/home-desktop.html#more-ai">AI tools dekhiye</a></div>
+        </div>
+      </div>
+
+      <div class="clock" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line data-hour x1="20" y1="20" x2="20" y2="11" stroke="#fff" stroke-width="2.6" stroke-linecap="round" transform="rotate(210 20 20)"/><line data-min x1="20" y1="20" x2="20" y2="7" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span><b data-clock>7:00</b> pm</span>
+      </div>
+
+      <div class="hint" aria-hidden="true"><i></i>Scroll karke dekhiye</div>
+    </div>
+  </section>
+
+  <section class="after" aria-labelledby="after-h">
+    <h2 id="after-h">Ek app. Chaar AI tools.</h2>
+    <p>Fee calls, copy checking, test papers aur receipt scan. Saath me students, attendance aur parent panel.</p>
+    <div class="tools">
+      <a href="/home-desktop.html#more-ai"><b>Ask EduBuddy</b><span>Apne institute ke baare me kuch bhi poochiye</span></a>
+      <a href="/home-desktop.html#ai-check"><b>Copy checking</b><span>AI marks suggest kare, teacher approve kare</span></a>
+      <a href="/home-desktop.html#ai-paper"><b>Test paper</b><span>NCERT chapter se ek minute me</span></a>
+      <a href="/home-desktop.html#ai-receipt"><b>Receipt scan</b><span>Photo se fees record</span></a>
+    </div>
+    <div class="cta"><a class="btn" href="/#sign-up">Start free trial</a><a class="btn btn--ghost" href="/login">Log in</a></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script>
+(function () {
+  // Without GSAP, or with reduced motion, the page stays one calm screen: the first scene, its words and the button.
+  if (!window.gsap || !window.ScrollTrigger) return;
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still) return;
+  gsap.registerPlugin(ScrollTrigger);
+  document.documentElement.classList.add('is-live');
+
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var stage = $('.stage'), orb = $('.orb');
+  var scenes = $$('.scene');
+  var missed = $('[data-missed]'), clock = $('[data-clock]'), hour = $('[data-hour]'), min = $('[data-min]');
+  var objs = $$('.obj');
+
+  // where an object has to travel to land in the orb (layout boxes, so transforms do not count)
+  var toOrb = function (el, axis) {
+    var o = orb.offsetLeft + orb.offsetWidth / 2, oy = orb.offsetTop + orb.offsetHeight / 2;
+    var cx = el.offsetLeft + el.offsetWidth / 2, cy = el.offsetTop + el.offsetHeight / 2;
+    return axis === 'x' ? o - cx : oy - cy;
+  };
+  var swap = function (tl, from, to, at) {
+    tl.to(scenes[from], { autoAlpha: 0, y: -24, duration: 0.35, ease: 'power2.in' }, at)
+      .fromTo(scenes[to], { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out' }, at + 0.3);
+  };
+  var counter = { missed: 23 };
+  var report = $$('[data-count]').map(function (el) { return { el: el, to: +el.dataset.count, rupee: el.hasAttribute('data-rupee'), v: 0 }; });
+  var fmt = function (n, r) { n = Math.round(n); return (r ? '₹' : '') + n.toLocaleString('en-IN'); };
+
+  var tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: {
+      trigger: '#story', start: 'top top', end: 'bottom bottom', scrub: 0.8, invalidateOnRefresh: true,
+      onUpdate: function (st) {
+        // the clock runs from 7:00 to 9:00 pm over the story
+        var mins = Math.round(st.progress * 120), h = 7 + Math.floor(mins / 60), m = mins % 60;
+        clock.textContent = h + ':' + (m < 10 ? '0' : '') + m;
+        hour.setAttribute('transform', 'rotate(' + (210 + mins * 0.5) + ' 20 20)');
+        min.setAttribute('transform', 'rotate(' + (mins * 6) + ' 20 20)');
+        // the orb spins fast while it is pulling work in and working on it
+        orb.classList.toggle('is-busy', st.progress > 0.36 && st.progress < 0.76);
+      },
+    },
+  });
+
+  // 0 → 1   scene 1 holds; the room breathes in
+  tl.addLabel('eve', 0)
+    .to('.bg', { scale: 1.04, duration: 10 }, 0)
+    .to('.hint', { autoAlpha: 0, duration: 0.4 }, 0.3);
+
+  // 1 → 3   the pile grows, the calls keep coming
+  tl.addLabel('pile', 1);
+  swap(tl, 0, 1, 1);
+  tl.from('.obj--copies', { y: '70vh', rotation: -6, duration: 1.2, ease: 'power2.out' }, 1.1)
+    .from('.obj--register', { y: '70vh', rotation: 8, duration: 1.2, ease: 'power2.out' }, 1.3)
+    .from('.obj--slip1', { y: '-70vh', rotation: -40, duration: 1, ease: 'power1.out' }, 1.5)
+    .from('.obj--slip2', { y: '-70vh', rotation: 50, duration: 1, ease: 'power1.out' }, 1.7)
+    .from('.obj--slip3', { y: '-70vh', rotation: -25, duration: 1, ease: 'power1.out' }, 1.9)
+    .to(counter, { missed: 31, duration: 1.6, onUpdate: function () { missed.textContent = Math.round(counter.missed); } }, 1.2)
+    .to('.phone', { keyframes: [{ x: -5 }, { x: 5 }, { x: -4 }, { x: 4 }, { x: 0 }], duration: 0.6 }, 2.1)
+    .to('.wash--warm', { opacity: 1.6, duration: 1.5 }, 1.2)
+    .to('.vignette', { opacity: 1.3, duration: 1.5 }, 1.2);
+
+  // 3 → 4.6 the AI arrives and pulls the work in
+  tl.addLabel('ai', 3.1);
+  swap(tl, 1, 2, 3.1);
+  tl.to(orb, { opacity: 1, scale: 1, duration: 0.8, ease: 'back.out(1.6)' }, 3.2)
+    .fromTo('.orb__ring', { opacity: 0.9, scale: 0.6 }, { opacity: 0, scale: 1.6, duration: 0.9, ease: 'power2.out' }, 3.4);
+  objs.forEach(function (el, i) {
+    tl.to(el, { x: function () { return toOrb(el, 'x'); }, y: function () { return toOrb(el, 'y'); }, scale: 0.05, rotation: i % 2 ? 160 : -160, opacity: 0, duration: 1, ease: 'power3.in' }, 3.7 + i * 0.12);
+  });
+  tl.to('.bg--night', { opacity: 0.45, duration: 1.4 }, 3.6)
+    .to('.wash--cool', { opacity: 0.5, duration: 1.4 }, 3.6)
+    .to('.wash--warm', { opacity: 0.6, duration: 1.4 }, 3.6);
+
+  // 4.6 → 7.6 the AI at work: the call, the copies, the paper
+  tl.addLabel('work', 4.9);
+  swap(tl, 2, 3, 4.9);
+  tl.to('.scr--missed', { autoAlpha: 0, duration: 0.3 }, 5)
+    .to('.scr--ai', { autoAlpha: 1, duration: 0.3 }, 5.1)
+    .from('.scr--ai > *', { y: 12, opacity: 0, stagger: 0.2, duration: 0.4 }, 5.15)
+    .to(orb, { scale: 0.62, x: function () { return window.innerWidth < 768 ? 0 : -window.innerWidth * 0.06; }, y: function () { return window.innerWidth < 768 ? -window.innerHeight * 0.06 : -window.innerHeight * 0.22; }, duration: 1, ease: 'power2.inOut' }, 5)
+    .fromTo('.card--check', { autoAlpha: 0, y: 40, rotation: -4 }, { autoAlpha: 1, y: 0, rotation: -2, duration: 0.7, ease: 'power3.out' }, 5.5)
+    .to('.copy svg', { strokeDashoffset: 0, stagger: 0.35, duration: 0.4 }, 5.9)
+    .fromTo('.card--paper', { autoAlpha: 0, y: 40, rotation: 4 }, { autoAlpha: 1, y: 0, rotation: 2, duration: 0.7, ease: 'power3.out' }, 6.3)
+    .from('.paper p, .pdf', { opacity: 0, x: -10, stagger: 0.18, duration: 0.3 }, 6.7)
+    .to('.bg--night', { opacity: 0.75, duration: 2.5 }, 5)
+    .to('.wash--cool', { opacity: 0.85, duration: 2.5 }, 5);
+
+  // 7.6 → 10 9 pm: everything settles into one report
+  tl.addLabel('night', 7.8);
+  swap(tl, 3, 4, 7.8);
+  tl.to('.card--check', { autoAlpha: 0, y: -30, scale: 0.9, duration: 0.5 }, 7.8)
+    .to('.card--paper', { autoAlpha: 0, y: 30, scale: 0.9, duration: 0.5 }, 7.85)
+    .to(orb, { opacity: 0, scale: 0.3, duration: 0.6 }, 7.9)
+    .to('.scr--ai', { autoAlpha: 0, duration: 0.3 }, 7.9)
+    .to('.scr--done', { autoAlpha: 1, duration: 0.4 }, 8)
+    .to('.phone', { x: function () { return window.innerWidth < 768 ? 0 : 40; }, opacity: function () { return window.innerWidth < 768 ? 0 : 0.9; }, scale: 0.92, duration: 0.8 }, 7.9)
+    .to('.bg--night', { opacity: 1, duration: 1.2 }, 7.8)
+    .to('.wash--warm', { opacity: 0, duration: 1.2 }, 7.8)
+    .to('.vignette', { opacity: 0.8, duration: 1.2 }, 7.8)
+    .fromTo('.report',
+      { opacity: 0, scale: 0.92, xPercent: function () { return window.innerWidth < 768 ? 0 : -50; }, yPercent: function () { return window.innerWidth < 768 ? 10 : -40; } },
+      { opacity: 1, scale: 1, xPercent: function () { return window.innerWidth < 768 ? 0 : -50; }, yPercent: function () { return window.innerWidth < 768 ? 0 : -50; }, duration: 0.8, ease: 'power3.out', immediateRender: true }, 8.2);
+  report.forEach(function (r, i) {
+    tl.to(r, { v: r.to, duration: 1, ease: 'power1.out', onUpdate: function () { r.el.textContent = fmt(r.v, r.rupee); } }, 8.5 + i * 0.12);
+  });
+  tl.to({}, { duration: 0.6 }, 9.4); // a short rest on the last scene before the page moves on
+})();
+</script>
+</body>
+</html>

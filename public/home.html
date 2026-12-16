@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- phones see this page; a screen 640px or wider gets the desktop page, keeping the ad's ?utm and #part -->
+<script>if (window.matchMedia && matchMedia('(min-width: 640px)').matches) { window.__away = 1; document.documentElement.style.visibility = 'hidden'; location.replace('/home-desktop.html' + location.search + location.hash); }</script>
+<title>EduBuddy: software for coaching institutes in India</title>
+<meta name="description" content="EduBuddy runs your coaching institute from one app: students, attendance, fees and receipts, NCERT test papers and a parent app. Free for 14 days.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EduBuddy: software for coaching institutes in India">
+<meta property="og:description" content="Students, attendance, fees, test papers and a parent app in one place. Free for 14 days, no card needed.">
+<meta property="og:image" content="/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<!-- <link rel="canonical" href="https://[the client's domain]/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..800&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit/system.css">
+<link rel="stylesheet" href="kit/ui/cards.css">
+<link rel="stylesheet" href="kit/motion/motion.css">
+<link rel="stylesheet" href="kit/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="kit/layout/layout.css">
+<link rel="stylesheet" href="kit/icons/icon.css">
+<style>
+:root {
+  --p-bg: #ffffff; --p-surface: #f3f6fc; --p-ink: #0b1b36; --p-muted: #5d6a7e;
+  --p-accent: #2457d6; --p-accent-ink: #ffffff; --p-action: #2457d6; --p-action-ink: #ffffff;
+  --p-inv-bg: #0b1b36; --p-inv-surface: #192943; --p-inv-ink: #ffffff; --p-inv-muted: #98a1ae;
+  --p-inv-accent: #ffffff; --p-inv-accent-ink: #0b1b36; --p-inv-action: #ffffff; --p-inv-action-ink: #0b1b36;
+  --font-display: "Host Grotesk", system-ui, sans-serif;
+  --font-text: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 700;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<link rel="stylesheet" href="kit/ui/base.css">
+<link rel="stylesheet" href="kit/ui/checklist/fragment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="kit/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="kit/moments/moments.js">
+<link rel="modulepreload" href="kit/moments/lib.js">
+<link rel="modulepreload" href="kit/moments/word-highlight/moment.js">
+
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+if (!window.__away) { fbq('init', '677875594676625'); fbq('track', 'PageView'); }
+</script>
+<!-- End Meta Pixel Code -->
+
+<!-- page CSS: a sales-funnel page in EduBuddy's own colours -->
+<style>
+  :root { --hl: #ffd43b; --no: #d0344d; --yes: #157a41; --navy: #0b1b36; --blue: #2457d6; }
+  .nav__logo svg, .footer .nav__logo svg { width: 28px; height: 28px; flex: none; border-radius: 7px; }
+  .nav__logo { display: inline-flex; align-items: center; gap: 10px; }
+  h1, h2 { font-weight: 800; }
+  .hl { background: linear-gradient(transparent 58%, var(--hl) 58%, var(--hl) 92%, transparent 92%); padding: 0 .08em; }
+  .kicker { display: inline-block; margin: 0 0 var(--s-3); font: 700 13px/1 var(--font-text); letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+  .cta-note { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin: var(--s-3) 0 0; padding: 0; list-style: none; font-size: 14px; }
+  .cta-note li { display: inline-flex; align-items: center; gap: 6px; }
+  .cta-note svg, .ticks svg, .xs svg { width: 18px; height: 18px; flex: none; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .cta-note svg, .ticks svg { stroke: var(--yes); }
+  .btn--big { width: 100%; font-size: 17px; font-weight: 700; }
+
+  /* the top bar and the dark hero */
+  .topbar { margin: 0; background: #e3ebff; color: var(--navy); text-align: center; font: 700 14px/1.3 var(--font-text); padding: 9px 16px; }
+  .fn-hero { background: radial-gradient(120% 70% at 50% 100%, #d6e3ff 0%, #eef3ff 45%, #ffffff 80%); color: var(--navy); text-align: center; }
+  main > .fn-hero.hero { height: auto; min-height: 0; padding: var(--nav) 0 0; overflow: hidden; display: block; }
+  main > .fn-hero.hero { min-height: 100svh; display: flex; flex-direction: column; }
+  .fn-hero > .wrap { display: flex; flex: 1 0 auto; height: auto; }
+  .fn-hero .hero-text { display: flex; flex-direction: column; width: 100%; }
+  .fn-hero .fn-phone { flex: 1 0 auto; display: flex; } .fn-hero .fn-phone__screen { flex: 1; }
+  .fn-hero > .wrap { padding-top: var(--s-6); }
+  .fn-hero h1 { color: var(--navy); font-size: clamp(34px, 9.4vw, 64px); line-height: 1.08; margin: 0 auto; max-width: 18ch; }
+  .fn-hero .lead { color: var(--navy); font-size: 18px; line-height: 1.5; margin: var(--s-4) auto 0; max-width: 34ch; }
+  .fn-hero .btn-row { margin-top: var(--s-5); }
+  .fn-hero .cta-note { color: var(--navy); }
+  .fn-phone { width: 284px; margin: 12px auto var(--s-4); padding: 10px; border-radius: 40px; background: var(--navy); }
+  .fn-phone__screen { position: relative; min-height: 290px; overflow: hidden; background: #fff; color: var(--navy); border-radius: 31px; text-align: left; font: 400 13px/1.4 var(--font-text); }
+  .fn-phone__top small { color: var(--muted); font-size: 12px; }
+
+  /* the hero phone plays five screens of the app on its own, 2.25 s each */
+  .scr { position: absolute; inset: 0; padding: 18px 14px 14px; display: grid; gap: 9px; align-content: start; }
+  .scr:not(.is-on) { display: none; }
+  .demo-js .scr:not(.is-on) { display: grid; visibility: hidden; }
+  .demo-js .scr { opacity: 0; transform: translateX(28px); transition: opacity .3s ease, transform .3s ease, visibility 0s .3s; }
+  .demo-js .scr.is-on { opacity: 1; transform: none; transition: opacity .3s ease, transform .3s ease, visibility 0s; }
+  .demo-js .scr.is-out { transform: translateX(-28px); }
+  .demo-js .scr.is-on [data-in] { animation: scr-in .3s ease both; animation-delay: calc(var(--d, 0) * 1ms); }
+  @keyframes scr-in { from { opacity: 0; transform: translateY(10px); } }
+  .scr__toast { justify-self: center; margin-top: 4px; padding: 6px 12px; border-radius: 99px; background: var(--yes); color: #fff; font-weight: 600; font-size: 12px; }
+  .flip { display: inline-grid; justify-self: end; } .flip > * { grid-area: 1 / 1; justify-self: end; }
+  .flip > .is-w { visibility: hidden; }
+  .demo-js .flip > .is-w { visibility: visible; }
+  .demo-js .flip > :not(.is-w) { opacity: 0; }
+  .demo-js .scr.is-on .flip > .is-w { animation: scr-out .2s ease 750ms both; }
+  .demo-js .scr.is-on .flip > :not(.is-w) { animation: scr-in .25s ease 850ms both; opacity: 1; }
+  @keyframes scr-out { to { opacity: 0; transform: scale(.85); } }
+  .scr .pa i.p, .scr .pa i.a { background: var(--c); color: #fff; }
+  .demo-js .scr .pa i.p, .demo-js .scr .pa i.a { background: #f3f6fc; color: var(--muted); }
+  .demo-js .scr.is-on .pa i.p, .demo-js .scr.is-on .pa i.a { animation: scr-mark .2s ease both; animation-delay: calc(var(--d, 0) * 1ms); }
+  .pa i.p { --c: var(--yes); } .pa i.a { --c: var(--no); }
+  @keyframes scr-mark { to { background: var(--c); color: #fff; } }
+  .scr--wa { background: #efeae2; padding: 0 0 14px; }
+  .wa-bar { display: flex; align-items: center; gap: 8px; padding: 18px 14px 10px; background: #008069; color: #fff; }
+  .wa-bar b { font-weight: 600; font-size: 14px; }
+  .wa-av { width: 26px; height: 26px; border-radius: 50%; background: #dfe5e7; color: #54656f; display: grid; place-items: center; font-size: 11px; font-weight: 600; }
+  .wa-bub { margin: 0 12px; max-width: 84%; padding: 7px 10px 4px; border-radius: 10px; background: #fff; font-size: 13px; line-height: 1.35; }
+  .wa-bub small { display: block; text-align: right; font-size: 11px; color: #4f5d66; }
+  .wa-bub--me { justify-self: end; background: #d9fdd3; }
+  .gen { height: 6px; border-radius: 6px; background: #eef3ff; overflow: hidden; }
+  .gen i { display: block; height: 100%; background: var(--blue); transform: scaleX(0); transform-origin: left; }
+  .gen i { transform: none; } .demo-js .gen i { transform: scaleX(0); }
+  .demo-js .scr.is-on .gen i { animation: gen-fill .55s ease .2s both; }
+  @keyframes gen-fill { to { transform: scaleX(1); } }
+  .demo-dots { display: flex; justify-content: center; gap: 6px; margin: var(--s-5) 0 0; }
+  .demo-dots button { position: relative; height: 34px; padding: 0 11px; border: 1px solid color-mix(in oklab, var(--navy) 12%, transparent); border-radius: 99px; background: #fff; color: var(--navy); font: 600 12px/1 var(--font-text); cursor: pointer; overflow: hidden; }
+  .demo-dots button[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .demo-dots button i { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--hl); transform: scaleX(0); transform-origin: left; }
+  .is-playing .demo-dots button[aria-pressed="true"] i, .demo-dots.is-playing button[aria-pressed="true"] i { animation: gen-fill var(--demo-ms, 2250ms) linear both; }
+  @media (prefers-reduced-motion: reduce) {
+    .scr, .scr.is-on { transition: none; transform: none; }
+    .scr.is-on *, .scr.is-on .gen i { animation: none !important; }
+    .flip > .is-w { display: none; } .flip > :not(.is-w) { opacity: 1; }
+    .scr .pa i.p { background: var(--yes); color: #fff; } .scr .pa i.a { background: var(--no); color: #fff; }
+    .gen i { transform: none; }
+  }
+  .fn-phone__top { display: flex; justify-content: space-between; align-items: center; }
+  .fn-phone__top b { font-size: 15px; font-weight: 700; }
+
+  /* the app pieces (rows, chips, buttons) */
+  .d-btn { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 7px; background: var(--blue); color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .d-btn--ghost { background: #fff; color: var(--navy); border: 1px solid color-mix(in oklab, var(--navy) 14%, transparent); }
+  .d-total { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 12px; border-radius: 10px; background: #fde8ea; color: #a3243a; font-size: 13px; }
+  .d-total b { font: 700 20px/1 var(--font-display); }
+  .d-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid color-mix(in oklab, var(--navy) 8%, transparent); font-size: 13px; }
+  .d-av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #eef3ff; color: var(--blue); font-weight: 700; font-size: 11px; }
+  .d-row b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-row small { color: var(--muted); font-size: 12px; }
+  .d-chip { justify-self: end; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #e7f4ec; color: #17673f; white-space: nowrap; }
+  .d-chip--due { background: #fdf0dc; color: #8a5300; }
+
+  /* the form box */
+  .optin { background: #fff; border: 3px dashed var(--blue); border-radius: 18px; padding: 22px 18px; }
+  .optin__progress { display: grid; gap: 6px; margin-bottom: 18px; font: 700 13px/1 var(--font-text); color: var(--navy); }
+  .optin__progress span { display: flex; justify-content: space-between; } .optin__progress small { font-weight: 500; color: var(--muted); font-size: 13px; }
+  .optin__progress i { display: block; height: 10px; border-radius: 99px; background: #e3e9f5; overflow: hidden; }
+  .optin__progress i::after { content: ""; display: block; width: 50%; height: 100%; border-radius: 99px; background: repeating-linear-gradient(45deg, var(--blue) 0 10px, #3d6ff0 10px 20px); }
+  .optin h2 { font-size: 26px; margin: 0 0 6px; text-align: center; }
+  .optin > p { margin: 0 0 18px; text-align: center; color: var(--navy); }
+  .opt { color: var(--muted); font-weight: 400; font-size: 13px; }
+  #trial-form { grid-template-columns: 1fr; }
+  #trial-form .field label { font-size: 15px; font-weight: 600; }
+  #trial-form .field :is(input:not([type="checkbox"]), select) { width: 100%; min-height: 54px; padding: 0 14px; border: 2px solid color-mix(in oklab, var(--navy) 16%, transparent); border-radius: 10px; background-color: #f7f9fc; font: 400 17px/1.4 var(--font-text); color: var(--navy); }
+  #trial-form .field :is(input:not([type="checkbox"]), select):focus { outline: none; background-color: #fff; border-color: var(--blue); box-shadow: 0 0 0 4px rgb(36 87 214 / .16); }
+  #trial-form .field ::placeholder { color: #6b7689; }
+  #trial-form .field select { appearance: none; -webkit-appearance: none; padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%230b1b36' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center; background-size: 12px; }
+  .phone-wrap { position: relative; display: block; }
+  .phone-wrap__cc { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 17px; pointer-events: none; }
+  #trial-form .field .phone-wrap input:not([type="checkbox"]) { padding-left: 54px; }
+  #trial-form .btn-row, #trial-form .form__status, #trial-form .form-trust { grid-column: 1 / -1; }
+  #trial-form .btn-row .btn { width: 100%; }
+  .form-trust { margin: 0; text-align: center; color: var(--navy); font-size: 14px; }
+  #trial-form .form__status { text-align: center; }
+
+  /* pains: red crosses */
+  .xs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .xs li { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 12px; background: #fff; border: 1px solid #f3c7cf; font-size: 16px; line-height: 1.4; }
+  .xs svg { stroke: #fff; background: var(--no); border-radius: 50%; padding: 4px; width: 24px; height: 24px; }
+  .arrow-down { display: grid; place-items: center; margin: var(--s-5) auto 0; width: 48px; height: 48px; border-radius: 50%; background: var(--hl); color: var(--navy); }
+  .arrow-down svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* before and after */
+  .ba { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ba__col { border-radius: 14px; padding: 14px 12px; display: grid; gap: 8px; align-content: start; font-size: 14px; line-height: 1.35; }
+  .ba__col h3 { margin: 0 0 4px; font: 800 15px/1 var(--font-text); text-transform: uppercase; letter-spacing: .06em; }
+  .ba__col p { margin: 0; padding-top: 8px; border-top: 1px solid rgb(0 0 0 / .08); }
+  .ba__col--before { background: #fdeef0; color: #6e1526; }
+  .ba__col--after { background: #e6f6ec; color: #0f4a2a; }
+  .ba-cta { margin-top: var(--s-6); }
+  .ba-title { display: block; margin: var(--s-5) 0 var(--s-4); text-align: center; }
+  .ba--pics { margin-bottom: 10px; }
+  .reg, .app-pic { display: grid; gap: 0; align-content: start; height: 280px; border-radius: 14px; overflow: hidden; font-size: 14px; }
+  .reg { background: #fffdf3 repeating-linear-gradient(transparent 0 29px, #c8d5ea 29px 30px); background-position: 0 8px; border-left: 3px solid #e8a0aa; padding: 8px 12px; color: #33405a; font-style: italic; }
+  .reg b, .app-pic b { font-style: normal; font-weight: 700; line-height: 30px; }
+  .reg span { line-height: 30px; } .reg s { color: #a3243a; }
+  .app-pic { background: #fff; border: 1px solid color-mix(in oklab, var(--navy) 10%, transparent); padding: 8px 12px; color: var(--navy); }
+  .app-pic span { display: flex; justify-content: space-between; align-items: center; line-height: 30px; border-top: 1px solid color-mix(in oklab, var(--navy) 7%, transparent); }
+  .app-pic i { font-style: normal; }
+  .reg em, .app-pic em { font: 800 12px/22px var(--font-text); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: #a3243a; }
+  .app-pic em { color: #17673f; }
+
+  /* features: an app screen on a lit panel, then the title and one line */
+  .feats { display: grid; gap: var(--s-6); }
+  .feat { display: grid; gap: var(--s-2); }
+  .feat h3 { margin: 0; font-size: 21px; font-weight: 800; } .feat p { margin: 0; }
+  .feat__num { font: 800 13px/1 var(--font-text); color: var(--blue); letter-spacing: .08em; text-transform: uppercase; }
+  .mini-ground { background: radial-gradient(90% 80% at 50% 0%, #cfdcff, #e8eefc 70%); padding: 18px 18px 0; border-radius: 16px; overflow: hidden; margin-bottom: var(--s-2); }
+  .mini { background: #fff; border-radius: 12px 12px 0 0; padding: 12px 14px 14px; display: grid; gap: 8px; font: 400 13px/1.4 var(--font-text); color: var(--navy); align-content: start; }
+  .mini__bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 8px; }
+  .mini__bar b { font-weight: 700; font-size: 14px; } .mini__bar small { color: var(--muted); font-size: 12px; }
+  .mini__pa { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; }
+  .pa { display: inline-flex; gap: 6px; } .pa i { width: 30px; height: 26px; display: grid; place-items: center; border-radius: 6px; font: 600 13px/1 var(--font-text); background: #f3f6fc; color: var(--muted); font-style: normal; }
+  .pa i.p { background: var(--yes); color: #fff; } .pa i.a { background: var(--no); color: #fff; }
+  .mini__wa { padding: 8px 10px; border-radius: 10px; background: #d9fdd3; color: #0b3d1f; }
+  .mini__chips { display: flex; flex-wrap: wrap; gap: 6px; } .mini__chips span { padding: 2px 8px; border-radius: 6px; background: #eef3ff; color: var(--blue); font-weight: 600; }
+  .mini__q { margin: 0; } .mini__q b { font-weight: 700; }
+  .bub { margin: 0; max-width: 92%; padding: 8px 10px; border-radius: 10px; background: #f3f6fc; }
+  .bub--me { justify-self: end; background: var(--blue); color: #fff; }
+  .bub__btns { display: flex; gap: 6px; margin-top: 8px; }
+
+  /* three steps */
+  .fsteps { list-style: none; margin: 0; padding: 0; display: grid; }
+  .fsteps li { position: relative; display: grid; grid-template-columns: 48px 1fr; gap: 14px; padding-bottom: var(--s-5); }
+  .fsteps li:not(:last-child)::before { content: ""; position: absolute; left: 23px; top: 50px; bottom: 4px; border-left: 2px dashed color-mix(in oklab, var(--blue) 40%, transparent); }
+  .fsteps b { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; font: 800 20px/1 var(--font-text); }
+  .fsteps h3 { margin: 4px 0 4px; font-size: 19px; font-weight: 800; } .fsteps p { margin: 0; }
+
+  /* the offer box */
+  .offer { margin-top: var(--s-4); background: #fff; border: 2px solid #c7d6f7; border-radius: 18px; overflow: hidden; }
+  .offer__head { margin: 0; background: #eef3ff; color: var(--navy); padding: 14px 18px; text-align: center; font: 800 20px/1.3 var(--font-text); }
+  .ticks { list-style: none; margin: 0; padding: 16px 18px; display: grid; gap: 10px; }
+  .ticks li { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; line-height: 1.4; }
+  .offer__price { margin: 0 18px; padding: 16px 0; border-top: 2px dashed color-mix(in oklab, var(--navy) 18%, transparent); text-align: center; }
+  .offer__price b { display: block; font: 800 28px/1 var(--font-display); color: var(--navy); }
+  .offer__price span { color: var(--navy); font-size: 15px; }
+  .offer .btn-row { padding: 0 18px 20px; margin: 0; }
+
+  .statement .mo-wh__text { font-weight: 700; }
+  #parents-line > .wrap { display: flex; flex-direction: column; justify-content: center; gap: var(--s-3); padding-block: var(--s-6); }
+  .pa-app { margin-top: var(--s-5); background: #fff; border: 1px solid color-mix(in oklab, var(--navy) 10%, transparent); border-radius: 18px; padding: 16px; display: grid; gap: 12px; color: var(--navy); font: 400 14px/1.4 var(--font-text); }
+  .pa-app__head { display: flex; align-items: center; gap: 10px; } .pa-app__head b { display: block; font-weight: 700; } .pa-app__head small { color: var(--muted); font-size: 13px; }
+  .pa-app__due { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: #fdf0dc; color: #6b4100; }
+  .pa-app__due small { font-size: 13px; } .pa-app__due b { font: 800 28px/1.1 var(--font-display); }
+  .pa-app__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pa-app__grid > div { display: grid; gap: 4px; padding: 12px; border-radius: 12px; background: #f3f6fc; }
+  .pa-app__grid small { color: var(--muted); font-size: 13px; } .pa-app__grid b { font-weight: 700; font-size: 17px; }
+  .pa-app__bar { height: 6px; border-radius: 6px; background: #dfe6f3; overflow: hidden; } .pa-app__bar i { display: block; height: 100%; background: var(--yes); }
+  .pa-app__row { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid color-mix(in oklab, var(--navy) 8%, transparent); }
+  :is(.ui, .ui-panel, .card, .btn, .pill, .nav) { box-shadow: none !important; }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: a sales-funnel phone page (asked for: ClickFunnels as inspiration, EduBuddy's own colours and logo); nav nav-centre, close close-type, footer footer-columns, buttons arrow
+     palette: the client's own colours (navy #0b1b36, blue action #2457d6) with a yellow highlight #ffd43b; type host, headlines 800
+     moments: word-highlight on #parents-line
+     brief (7 Dec): funnel order: hero, the form, the pains, before and after, the app, steps, what you get, questions, last push. No invented reviews, counts or timers. -->
+
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1b2b4d"/><circle cx="31" cy="32" r="15" fill="none" stroke="#fff" stroke-width="7"/><rect x="13.5" y="28.5" width="36" height="7" fill="#fff"/><rect x="31" y="35.5" width="23" height="23" fill="#1b2b4d"/><circle cx="41" cy="41" r="4" fill="#4d90e4"/></svg>EduBuddy</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#features">Features</a></div>
+      <div class="nav__item"><a class="nav__link" href="#offer">Free trial</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/login">Log in</a>
+      <a class="btn btn--primary" href="#sign-up">Start free trial</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero fn-hero" data-enter aria-labelledby="hero-h">
+    <p class="topbar">Free for 14 days · No card needed</p>
+    <div class="wrap"><div class="hero-text">
+      <h1 id="hero-h">Run your coaching institute from <span class="hl">one app</span></h1>
+      <p class="lead">Students, attendance, fees and test papers. All on your phone. We set it up for you.</p>
+      <div class="btn-row"><a class="btn btn--primary btn--big" href="#sign-up">Start free trial<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></div>
+      <ul class="cta-note">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>14 days free</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>No card</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Hindi and English</li>
+      </ul>
+      <div class="demo-dots" role="group" aria-label="Choose a screen">
+        <button type="button" aria-pressed="true" aria-label="Fees"><span>Fees</span><i></i></button>
+        <button type="button" aria-pressed="false" aria-label="Attendance"><span>Attendance</span><i></i></button>
+        <button type="button" aria-pressed="false" aria-label="WhatsApp"><span>WhatsApp</span><i></i></button>
+        <button type="button" aria-pressed="false" aria-label="Test papers"><span>Tests</span><i></i></button>
+        <button type="button" aria-pressed="false" aria-label="AI assistant"><span>AI</span><i></i></button>
+      </div>
+      <div class="fn-phone" id="demo" role="region" aria-roledescription="carousel" aria-label="What EduBuddy does: fees, attendance, WhatsApp alerts, test papers and the AI assistant">
+        <div class="fn-phone__screen">
+
+          <div class="scr is-on" data-slide="0" aria-label="Fees: 12,500 rupees pending in November, each student marked paid or due">
+            <div class="fn-phone__top" data-in><b>Fees · November</b><span class="d-btn">Remind</span></div>
+            <div class="d-total" data-in style="--d:75"><span>Total pending</span><b>₹12,500</b></div>
+            <div class="d-row" data-in style="--d:150"><span class="d-av">AV</span><div><b>Aarav Verma</b><small>Class 10</small></div><span class="flip"><span class="d-chip d-chip--due is-w">₹4,500 due</span><span class="d-chip">Paid ✓</span></span></div>
+            <div class="d-row" data-in style="--d:225"><span class="d-av">MR</span><div><b>Meera Rao</b><small>Class 9</small></div><span class="d-chip d-chip--due">₹3,000 due</span></div>
+            <div class="d-row" data-in style="--d:300"><span class="d-av">KJ</span><div><b>Kabir Jain</b><small>Class 12</small></div><span class="d-chip d-chip--due">₹5,000 due</span></div>
+          </div>
+
+          <div class="scr" data-slide="1" aria-label="Attendance: the teacher marks four students present and Meera absent">
+            <div class="fn-phone__top" data-in><b>Attendance</b><small>Class 10 · Today</small></div>
+            <div class="mini__pa" data-in style="--d:50"><span>Aarav Verma</span><span class="pa"><i class="p" style="--d:250">P</i><i>A</i></span></div>
+            <div class="mini__pa" data-in style="--d:100"><span>Meera Rao</span><span class="pa"><i>P</i><i class="a" style="--d:450">A</i></span></div>
+            <div class="mini__pa" data-in style="--d:150"><span>Kabir Jain</span><span class="pa"><i class="p" style="--d:650">P</i><i>A</i></span></div>
+            <div class="mini__pa" data-in style="--d:200"><span>Riya Singh</span><span class="pa"><i class="p" style="--d:850">P</i><i>A</i></span></div>
+            <div class="scr__toast" data-in style="--d:1050">Saved · 3 present, 1 absent</div>
+          </div>
+
+          <div class="scr scr--wa" data-slide="2" aria-label="WhatsApp: Meera's parents get a message that she was absent and her fee is due, and reply that they will pay">
+            <div class="wa-bar" data-in><span class="wa-av">MR</span><b>Meera’s parents</b></div>
+            <p class="wa-bub" data-in style="--d:200">Namaste. Meera was absent in class today.<small>6:10 pm ✓✓</small></p>
+            <p class="wa-bub" data-in style="--d:550">Her November fee of ₹3,000 is due.<small>6:10 pm ✓✓</small></p>
+            <p class="wa-bub wa-bub--me" data-in style="--d:1000">Ok, thank you. Will pay tomorrow.<small>6:14 pm</small></p>
+          </div>
+
+          <div class="scr" data-slide="3" aria-label="Test paper: Class 10 Science, chapters 1 and 2, three questions made by AI, ready as a PDF">
+            <div class="fn-phone__top" data-in><b>Test paper</b><small>AI</small></div>
+            <div class="mini__chips" data-in style="--d:75"><span>Class 10</span><span>Science</span><span>Ch 1, 2</span></div>
+            <div class="gen" data-in style="--d:150"><i></i></div>
+            <p class="mini__q" data-in style="--d:750"><b>Q1.</b> What is a balanced chemical equation? (2 marks)</p>
+            <p class="mini__q" data-in style="--d:950"><b>Q2.</b> Write two uses of baking soda. (2 marks)</p>
+            <div class="scr__toast" data-in style="--d:1150">Download PDF</div>
+          </div>
+
+          <div class="scr" data-slide="4" aria-label="AI assistant: you type add Riya Singh to Class 9, it shows the details and asks before saving">
+            <div class="fn-phone__top" data-in><b>Assistant</b><small>AI</small></div>
+            <p class="bub bub--me" data-in style="--d:150">Add Riya Singh to Class 9, Batch A. Fee ₹2,500.</p>
+            <div class="bub" data-in style="--d:600">Please check:<br><b>Riya Singh</b> · Class 9 · Batch A · ₹2,500<span class="bub__btns"><span class="d-btn">Yes, save it</span><span class="d-btn d-btn--ghost">Cancel</span></span></div>
+            <div class="scr__toast" data-in style="--d:1200">Riya Singh added ✓</div>
+          </div>
+
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section ground-surface" id="sign-up" aria-labelledby="sign-up-h">
+    <div class="wrap">
+      <div class="optin">
+        <div class="optin__progress" aria-hidden="true"><span>Step 1 of 2 <small>Step 2: we call you</small></span><i></i></div>
+        <h2 id="sign-up-h">Start your free trial</h2>
+        <p>Tell us where to call. We set up the app for you.</p>
+        <form class="form" id="trial-form" action="https://api.web3forms.com/submit" method="post" data-endpoint="https://api.web3forms.com/submit"
+              data-sent="Done. Your free trial request is sent. We will call you soon." novalidate>
+          <input type="hidden" name="access_key" value="98474fca-20d3-4e56-b11c-b5544b1b584c">
+          <input type="hidden" name="subject" value="New free trial request from the EduBuddy website">
+          <input type="hidden" name="from_name" value="EduBuddy website">
+          <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="field"><label for="f-name">Your name</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" placeholder="e.g. Rajesh Sharma" required aria-describedby="f-name-err">
+            <p class="field__error" id="f-name-err" hidden>Please write your name.</p></div>
+          <div class="field"><label for="f-phone">Mobile number</label>
+            <span class="phone-wrap"><span class="phone-wrap__cc" aria-hidden="true">+91</span><input id="f-phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="98765 43210" required pattern="(\+?91[ \-]?)?[6-9][0-9]{4}[ \-]?[0-9]{5}" aria-describedby="f-phone-err"></span>
+            <p class="field__error" id="f-phone-err" hidden>Please write a 10-digit mobile number.</p></div>
+          <div class="field"><label for="f-students">Number of students <span class="opt">(optional)</span></label>
+            <select id="f-students" name="students" aria-describedby="f-students-err">
+              <option value="">Choose</option>
+              <option>Under 50</option><option>50 to 200</option><option>200 to 500</option><option>More than 500</option>
+            </select>
+            <p class="field__error" id="f-students-err" hidden>Choose how many students you teach.</p></div>
+          <div class="btn-row"><button class="btn btn--primary btn--big" type="submit">Start free trial<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button></div>
+          <p class="form__status" role="status" data-form-status></p>
+          <p class="form-trust">Takes 30 seconds · We call Monday to Saturday</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="problems" aria-labelledby="problems-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Sound familiar?</p>
+        <h2 id="problems-h">Running a coaching institute <span class="hl">is hard work</span></h2>
+      </div>
+      <ul class="xs">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>Fees are written in a register. You never know who has not paid.</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>Parents call every day to ask about fees and attendance.</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>Making one test paper takes hours.</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>New enquiries are lost because nobody calls them back.</li>
+      </ul>
+      <span class="arrow-down" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>
+      <p class="kicker ba-title" id="before-after">There is an easier way</p>
+      <div class="ba ba--pics" role="img" aria-label="Before: a paper fee register with crossed-out entries. After: the same fees in EduBuddy, each marked paid or due">
+        <div class="reg" aria-hidden="true"><em>Before</em><b>Fees Nov</b><span>Aarav — 4500 ✓</span><span><s>Meera — 3000</s></span><span>Kabir — 5000 ?</span><span>Riya — <s>2500</s> ?</span><span>Dev — paid??</span><span>Isha — call</span></div>
+        <div class="app-pic" aria-hidden="true"><em>After</em><b>Fees · Nov</b><span>Aarav <i class="d-chip">Paid</i></span><span>Meera <i class="d-chip d-chip--due">Due</i></span><span>Kabir <i class="d-chip d-chip--due">Due</i></span><span>Riya <i class="d-chip">Paid</i></span><span>Dev <i class="d-chip">Paid</i></span><span>Isha <i class="d-chip d-chip--due">Due</i></span></div>
+      </div>
+      <div class="btn-row ba-cta"><a class="btn btn--primary btn--big" href="#sign-up">Start free trial<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></div>
+      <ul class="cta-note"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>14 days free</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>No card</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>We set it up</li></ul>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="features-h">See what the app does for you</h2>
+      </div>
+      <div class="feats">
+        <article class="feat">
+          <div class="mini-ground"><div class="mini" role="img" aria-label="The fees screen: Meera has not paid, Aarav has paid">
+            <div class="mini__bar"><b>Fees · November</b><span class="d-btn">Remind</span></div>
+            <div class="d-row"><span class="d-av">AV</span><div><b>Aarav Verma</b><small>Class 10</small></div><span class="d-chip">Paid</span></div>
+            <div class="d-row"><span class="d-av">MR</span><div><b>Meera Rao</b><small>Class 9</small></div><span class="d-chip d-chip--due">₹3,000 due</span></div>
+          </div></div>
+          <span class="feat__num">Fees</span>
+          <h3>Know who has not paid</h3>
+          <p>Take the fee and give a receipt in one tap.</p>
+        </article>
+        <article class="feat">
+          <div class="mini-ground"><div class="mini" role="img" aria-label="The attendance screen: Aarav present, Meera absent, and a WhatsApp message sent to her parents">
+            <div class="mini__bar"><b>Attendance · Class 10</b><small>Today</small></div>
+            <div class="mini__pa"><span>Aarav Verma</span><span class="pa"><i class="p">P</i><i>A</i></span></div>
+            <div class="mini__pa"><span>Meera Rao</span><span class="pa"><i>P</i><i class="a">A</i></span></div>
+            <div class="mini__wa">WhatsApp to Meera’s parents: “Meera was absent today.”</div>
+          </div></div>
+          <span class="feat__num">Attendance</span>
+          <h3>Attendance in one tap</h3>
+          <p>Parents of absent students get a WhatsApp message.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ai" aria-labelledby="ai-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="ai-h">Let AI do the slow work</h2>
+      </div>
+      <div class="feats">
+        <article class="feat">
+          <div class="mini-ground"><div class="mini" role="img" aria-label="The test paper screen: Class 10 Science, chapters 1 and 2, with questions ready">
+            <div class="mini__bar"><b>Test paper</b><span class="d-btn">Download PDF</span></div>
+            <div class="mini__chips"><span>Class 10</span><span>Science</span><span>Chapter 1, 2</span></div>
+            <p class="mini__q"><b>Q1.</b> What is a balanced chemical equation? (2 marks)</p>
+          </div></div>
+          <span class="feat__num">Test papers</span>
+          <h3>A test paper in one minute</h3>
+          <p>Pick the class and chapter. NCERT, in Hindi or English.</p>
+        </article>
+        <article class="feat">
+          <div class="mini-ground"><div class="mini" role="img" aria-label="The AI assistant: you type add Riya to Class 9, batch A, and it asks you to confirm before saving">
+            <div class="mini__bar"><b>Assistant</b><small>AI</small></div>
+            <p class="bub bub--me">Add Riya Singh to Class 9, Batch A.</p>
+            <div class="bub">Riya Singh · Class 9 · Batch A. Save?<span class="bub__btns"><span class="d-btn">Yes, save it</span><span class="d-btn d-btn--ghost">Cancel</span></span></div>
+          </div></div>
+          <span class="feat__num">Assistant</span>
+          <h3>Just type what you want</h3>
+          <p>It asks you first, then saves it.</p>
+        </article>
+        <article class="feat">
+          <div class="mini-ground"><div class="mini" role="img" aria-label="AI fee calls: the AI called Mrs. Sharma, who will pay on Friday, and is calling Mr. Rao now">
+            <div class="mini__bar"><b>AI fee calls</b><small>Today</small></div>
+            <div class="d-row"><span class="d-av">SS</span><div><b>Mrs. Sharma</b><small>₹4,500 due</small></div><span class="d-chip">Will pay Friday</span></div>
+            <div class="d-row"><span class="d-av">MR</span><div><b>Mr. Rao</b><small>₹3,000 due</small></div><span class="d-chip d-chip--due">Calling now</span></div>
+          </div></div>
+          <span class="feat__num">AI fee calls</span>
+          <h3>The AI calls parents about fees</h3>
+          <p>In Hindi or English. It answers their questions, notes the day they will pay, and connects them to your office if they ask.</p>
+        </article>
+        <article class="feat">
+          <div class="mini-ground"><div class="mini" role="img" aria-label="Answer checking: the AI suggests 7 out of 10 for question 4 and notes the missing point; the teacher approves">
+            <div class="mini__bar"><b>Check answers</b><small>AI</small></div>
+            <p class="mini__q"><b>Q4.</b> Suggested 7/10 · Missing: the unit of force</p>
+            <div class="bub__btns"><span class="d-btn">Approve 7/10</span><span class="d-btn d-btn--ghost">Change</span></div>
+          </div></div>
+          <span class="feat__num">Answer checking</span>
+          <h3>Photo of the copy, marks suggested</h3>
+          <p>The AI suggests marks, missing points and feedback. The teacher gives the final marks.</p>
+        </article>
+        <article class="feat">
+          <div class="mini-ground"><div class="mini" role="img" aria-label="Scan a receipt: the AI read 4,500 rupees for Aarav Verma, Class 10, and it is recorded">
+            <div class="mini__bar"><b>Scan receipt</b><small>AI</small></div>
+            <div class="d-row"><span class="d-av">AV</span><div><b>Aarav Verma</b><small>Class 10 · R-0131</small></div><span class="d-chip">₹4,500 recorded</span></div>
+          </div></div>
+          <span class="feat__num">Scan receipt</span>
+          <h3>A photo of the receipt, fee recorded</h3>
+          <p>The AI reads the paper receipt. You confirm the student and it is saved.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- word-highlight: one statement of 12 to 40 words in its own section, one strong word in <strong> -->
+  <section class="section statement ground-surface" id="parents-line" data-moment="word-highlight" aria-label="For parents">
+    <div class="wrap">
+      <p class="t-label">For parents</p>
+      <p class="mo-wh__text">Parents stop calling you about fees and attendance. They open the parent app on their phone and see <strong>everything about their child</strong>.</p>
+      <div class="pa-app" role="img" aria-label="The parent app for Aarav Verma, Class 10: November fee of 4,500 rupees due, 20 of 22 classes attended, and 42 of 50 in the last maths test">
+        <div class="pa-app__head" aria-hidden="true"><span class="d-av">AV</span><div><b>Aarav Verma</b><small>Class 10 · Parent app</small></div></div>
+        <div class="pa-app__due" aria-hidden="true"><small>Fee due · November</small><b>₹4,500</b></div>
+        <div class="pa-app__grid" aria-hidden="true">
+          <div><small>Attendance</small><b>20 of 22</b><span class="pa-app__bar"><i style="width:91%"></i></span></div>
+          <div><small>Maths test</small><b>42 / 50</b><span class="pa-app__bar"><i style="width:84%"></i></span></div>
+        </div>
+        <div class="pa-app__row" aria-hidden="true"><span>October fee · ₹4,500</span><span class="d-chip">Paid</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="how-h">Start in three easy steps</h2>
+      </div>
+      <ol class="fsteps">
+        <li><b>1</b><div><h3>Fill the form</h3><p>Your name and mobile number. 30 seconds.</p></div></li>
+        <li><b>2</b><div><h3>We call you</h3><p>We add your batches and students with you.</p></div></li>
+        <li><b>3</b><div><h3>Use the app</h3><p>Free for 14 days. You and your teachers start the same day.</p></div></li>
+      </ol>
+      <div class="offer" id="offer">
+        <p class="offer__head">Everything in your free trial</p>
+        <ul class="ticks">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Students, batches and fees</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Fee receipts and reminders</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Attendance with WhatsApp alerts</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>AI test papers, Class 6 to 12</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>AI assistant</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Parent app and teacher logins</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Setup done for you on a call</li>
+        </ul>
+        <p class="offer__price"><b>₹0</b><span>for 14 days · No card needed</span></p>
+        <div class="btn-row"><a class="btn btn--primary btn--big" href="#sign-up">Start free trial<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="faq-h">Questions about EduBuddy</h2>
+      </div>
+      <div class="faq">
+        <div class="faq__item"><h3>Is the trial really free?</h3><p>Yes. Every feature is free for 14 days. No card needed.</p></div>
+        <div class="faq__item"><h3>Who will set it up?</h3><p>We will. We call you and add your batches and students with you.</p></div>
+        <div class="faq__item"><h3>Does it work on mobile?</h3><p>Yes. No computer needed.</p></div>
+        <div class="faq__item"><h3>Is it in Hindi?</h3><p>Yes. Every screen works in Hindi and in English.</p></div>
+        <div class="faq__item"><h3>Do parents need to download an app?</h3><p>No. They open a link and log in with their mobile number.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Ready to save hours every week?</h2>
+        <p>Start your free trial today. 14 days free. No card needed.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="#sign-up">Start free trial<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1b2b4d"/><circle cx="31" cy="32" r="15" fill="none" stroke="#fff" stroke-width="7"/><rect x="13.5" y="28.5" width="36" height="7" fill="#fff"/><rect x="31" y="35.5" width="23" height="23" fill="#1b2b4d"/><circle cx="41" cy="41" r="4" fill="#4d90e4"/></svg>EduBuddy</a>
+          <p class="footer__lede">Software for coaching institutes and tuition centres in India.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#features">Features</a></li><li><a href="#offer">Free trial</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="#faq">Questions</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Trial</h3><ul><li><a href="#sign-up">Free trial form</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Account</h3><ul><li><a href="/login">Log in</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 EduBuddy</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Quick actions">
+  <a class="btn btn--primary" href="#sign-up">Start free trial</a>
+</nav>
+
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=677875594676625&ev=PageView&noscript=1"></noscript>
+
+<script type="module" src="kit/system.js"></script>
+<script type="module" src="kit/motion/motion.js"></script>
+<script type="module" src="kit/layout/layout.js"></script>
+<script>
+  // Hero phone: a new app screen every 2.25 s, on its own; a tap on a name jumps to that screen.
+  // It holds while the page is hidden and never plays under reduced motion.
+  (function () {
+    var phone = document.getElementById('demo');
+    var dots = document.querySelector('.demo-dots');
+    if (!phone || !dots) return;
+    document.documentElement.classList.add('demo-js');
+    var slides = [].slice.call(phone.querySelectorAll('.scr'));
+    var btns = [].slice.call(dots.querySelectorAll('button'));
+    var MS = 2250, i = 0, timer = null;
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    dots.style.setProperty('--demo-ms', MS + 'ms');
+    function show(n) {
+      var prev = i;
+      i = (n + slides.length) % slides.length;
+      slides.forEach(function (el, k) {
+        el.classList.toggle('is-on', k === i);
+        el.classList.toggle('is-out', k === prev && k !== i);
+        el.setAttribute('aria-hidden', k === i ? 'false' : 'true');
+      });
+      btns.forEach(function (b, k) {
+        b.setAttribute('aria-pressed', k === i ? 'true' : 'false');
+        var bar = b.querySelector('i'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
+      });
+      schedule();
+    }
+    function schedule() {
+      clearTimeout(timer);
+      if (!still && !document.hidden) timer = setTimeout(function () { show(i + 1); }, MS);
+    }
+    btns.forEach(function (b, k) { b.addEventListener('click', function () { show(k); }); });
+    document.addEventListener('visibilitychange', schedule);
+    if (!still) dots.classList.add('is-playing');
+    show(0);
+  })();
+
+  // Meta Pixel: count a lead once the free trial form has really been sent (system.js shows data-sent only then).
+  (function () {
+    var form = document.getElementById('trial-form');
+    var status = form && form.querySelector('[data-form-status]');
+    if (!status || !('MutationObserver' in window)) return;
+    new MutationObserver(function () {
+      if (status.textContent === form.dataset.sent && typeof fbq === 'function') fbq('track', 'Lead', { content_name: 'Free trial request' });
+    }).observe(status, { childList: true, characterData: true, subtree: true });
+  })();
+</script>
+</body>
+</html>

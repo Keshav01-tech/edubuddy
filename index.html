@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- Primary SEO Meta Tags -->
+    <title>EduBuddy — Bharat's #1 Coaching Institute & Tuition Management OS</title>
+    <meta name="title" content="EduBuddy — Bharat's #1 Coaching Institute & Tuition Management OS" />
+    <meta name="description" content="1-Tap WhatsApp Haziri, 30-Second NCERT Question Paper Maker, Branded Fee Receipts, and Batch Scheduling for Coaching Institutes." />
+    <meta name="theme-color" content="#1b365d" />
+
+    <!-- Installable app (PWA). The manifest switches to the Admin, Teacher or Parent app after sign-in. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="EduBuddy" />
+
+    <!-- Fonts for Zapline and EduBuddy -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Meta Pixel Code -->
+    <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '677875594676625');
+    fbq('track', 'PageView');
+    </script>
+    <!-- End Meta Pixel Code -->
+  </head>
+  <body>
+    <!-- Meta Pixel (no-JS fallback) -->
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=677875594676625&ev=PageView&noscript=1"
+    /></noscript>
+    <div id="root"></div>
+    <script>
+      // After a new deploy, a cached page may ask for script files that no longer exist.
+      // Reload once to fetch the current version instead of showing a blank page.
+      window.addEventListener('error', function (e) {
+        var el = e.target;
+        if (!el || (el.tagName !== 'SCRIPT' && el.tagName !== 'LINK')) return;
+        try {
+          if (sessionStorage.getItem('edubuddy-reloaded')) return;
+          sessionStorage.setItem('edubuddy-reloaded', '1');
+        } catch (err) { return; }
+        location.reload();
+      }, true);
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

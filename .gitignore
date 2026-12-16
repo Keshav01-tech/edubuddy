@@ -1,0 +1,40 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+.env
+.env.*
+
+# Textbook PDFs stay on this computer. They are about 9 GB and cannot be uploaded to Vercel.
+src/data/NCERT Books/
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+.vercel
+.env*
+
+# Local tool caches and browser profiles (not part of the app)
+.taste-skill/
+.claude/
+skills-lock.json
+
+# raw AI images for the hero; only the .webp versions are used
+public/hero/Gemini_Generated_Image_*.png

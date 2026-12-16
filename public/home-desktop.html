@@ -1,0 +1,1400 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="solid" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- the desktop page; a phone (under 640px) gets the simple phone page, keeping the ad's ?utm and #part -->
+<script>if (window.matchMedia && matchMedia('(max-width: 639px)').matches) { window.__away = 1; document.documentElement.style.visibility = 'hidden'; location.replace('/home.html' + location.search + location.hash); }</script>
+<title>EduBuddy: AI fee and enquiry calls for coaching institutes</title>
+<meta name="description" content="EduBuddy’s AI agent calls parents about pending fees and follows up admission enquiries for coaching institutes and tuition centres in India.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EduBuddy: AI fee and enquiry calls for coaching institutes">
+<meta property="og:description" content="An AI agent that calls parents about pending fees and calls new enquiries until they join. Free for 14 days.">
+<meta property="og:image" content="/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<!-- <link rel="canonical" href="https://[the client's domain]/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit/system.css">
+<link rel="stylesheet" href="kit/ui/cards.css">
+<link rel="stylesheet" href="kit/motion/motion.css">
+<link rel="stylesheet" href="kit/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="kit/layout/layout.css">
+<link rel="stylesheet" href="kit/icons/icon.css">
+<style>
+:root {
+  --p-bg: #ffffff; --p-surface: #f3f6fc; --p-ink: #0b1b36; --p-muted: #5d6a7e;
+  --p-accent: #2457d6; --p-accent-ink: #ffffff; --p-action: #2457d6; --p-action-ink: #ffffff;
+  --p-inv-bg: #0b1b36; --p-inv-surface: #192943; --p-inv-ink: #ffffff; --p-inv-muted: #98a1ae;
+  --p-inv-accent: #ffffff; --p-inv-accent-ink: #0b1b36; --p-inv-action: #ffffff; --p-inv-action-ink: #0b1b36;
+  --font-display: "Host Grotesk", system-ui, sans-serif;
+  --font-text: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<link rel="stylesheet" href="kit/ui/base.css">
+<link rel="stylesheet" href="kit/ui/window/fragment.css">
+<link rel="stylesheet" href="kit/ui/checklist/fragment.css">
+<link rel="stylesheet" href="kit/ui/notify/fragment.css">
+<link rel="stylesheet" href="kit/ui/stat/fragment.css">
+<link rel="stylesheet" href="kit/ui/doc/fragment.css">
+<link rel="stylesheet" href="kit/ui/chat/fragment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="kit/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="kit/moments/moments.js">
+<link rel="modulepreload" href="kit/moments/lib.js">
+
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+if (!window.__away) { fbq('init', '677875594676625'); fbq('track', 'PageView'); }
+</script>
+<!-- End Meta Pixel Code -->
+
+<!-- page CSS: only what sits inside a visual and the kit lacks, and one --p-h per card group -->
+<style>
+  /* the client's logo beside the name */
+  .nav__logo svg, .footer .nav__logo svg { width: 28px; height: 28px; flex: none; border-radius: 7px; }
+  .nav__logo { display: inline-flex; align-items: center; gap: 10px; }
+
+  /* hero collage pieces: EduBuddy's own screens, drawn in the collage's container units */
+  .ly-collage { container-type: size; }
+  .ly-collage .ly-piece { background: #fff; color: var(--ink); border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent); overflow: hidden;
+    padding: 3cqw 3.4cqw; display: grid; align-content: start; gap: 1.4cqw; font: 400 max(13px, 2.3cqw)/1.35 var(--font-text); }
+  .pc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 2cqw; }
+  .pc-head b { font-weight: 500; font-size: max(13px, 2.3cqw); }
+  .pc-head span, .pc-meta { color: var(--muted); }
+  .pc-row { display: flex; justify-content: space-between; align-items: center; gap: 2cqw; padding-top: 1.4cqw; border-top: 1px solid color-mix(in oklab, var(--ink) 9%, transparent); }
+  .pc-tag { font-size: max(13px, 1.8cqw); padding: .3cqw 1.2cqw; border-radius: 1cqw; background: #e8f5ec; color: #16653a; font-weight: 500; }
+  .pc-tag.is-a { background: #fde8ea; color: #a3243a; }
+  .pc-tag.is-w { background: #fff2dc; color: #8a4b05; }
+  .pc-btn { margin-top: .6cqw; text-align: center; border-radius: 1.2cqw; padding: 1.4cqw; background: var(--action); color: var(--action-ink); font-weight: 500; }
+  .pc-wa { background: #e7f6ec !important; }
+  .pc-wa p { margin: 0; }
+  .pc-wa .pc-meta { font-size: max(13px, 1.7cqw); }
+  .pc-big { font: 500 max(20px, 4.4cqw)/1.1 var(--font-display); letter-spacing: -0.03em; }
+  .pc-paper { background: #fffdf7 !important; }
+  .pc-line { margin: 0; display: grid; gap: .4cqw; }
+  .pc-line span { color: var(--muted); font-size: max(13px, 1.8cqw); }
+  .pc-line.is-them { justify-self: end; text-align: right; }
+  .pc-paper ol { margin: 0; padding-left: 1.2em; display: grid; gap: 1.4cqw; }
+
+  @media (max-width: 639px) {
+    .ly-collage__set.is-on > .ly-piece:first-child { left: 0 !important; width: 100% !important; height: 58% !important; }
+    .ly-collage__set.is-on > .ly-piece:nth-child(2), .ly-collage__set.is-on > .ly-piece:nth-child(3) { display: none; }
+    .ly-collage__set.is-on > .ly-piece:nth-child(4) { left: 0 !important; width: 100% !important; top: 64% !important; height: 36% !important; }
+    .pc-say { max-width: 92%; }
+  }
+  /* hero--centred: one light window on a lit ground; the exchange stands in its top 260px */
+  .hero__window { background: radial-gradient(90% 70% at 50% 0%, #dbe6ff 0%, #eef3ff 55%, #ffffff 100%); }
+  .d-win { background: #fff; color: var(--ink); border-radius: 14px; overflow: hidden; font: 400 15px/1.45 var(--font-text); border: 1px solid color-mix(in oklab, var(--ink) 10%, transparent); box-shadow: 0 24px 60px -30px rgb(11 27 54 / .45); }
+  .d-win__bar { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; border-bottom: 1px solid color-mix(in oklab, var(--ink) 8%, transparent); font-size: 14px; color: var(--muted); }
+  .d-win__bar b { color: var(--ink); font-weight: 500; } .d-win__bar .sp { flex: 1; }
+  .d-win__dot { width: 9px; height: 9px; border-radius: 50%; background: #1f9d55; box-shadow: 0 0 0 4px #dff3e7; }
+  .d-win__body { display: grid; grid-template-columns: 270px 1fr; min-height: 420px; }
+  .inbox { border-right: 1px solid color-mix(in oklab, var(--ink) 8%, transparent); padding: 10px; display: grid; align-content: start; gap: 2px; }
+  .inbox .q { height: 34px; margin-bottom: 6px; display: flex; align-items: center; padding: 0 8px; color: var(--muted); font-size: 13px; }
+  .inbox .t { display: grid; grid-template-columns: 30px 1fr auto; gap: 1px 10px; padding: 9px 8px; border-radius: 9px; font-size: 14px; }
+  .inbox .t.is-on { background: #f3f6fc; }
+  .inbox .t i { grid-row: 1 / span 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 500 13px/1 var(--font-text); font-style: normal; color: var(--ink); }
+  .inbox .t b { font-weight: 500; } .inbox .t time { color: var(--muted); font-size: 13px; }
+  .inbox .t span { grid-column: 2 / -1; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .convo { display: grid; min-width: 0; align-content: start; }
+  .d-chat { display: grid; gap: 10px; align-content: start; padding: 18px; }
+  .d-msg { max-width: 80%; padding: 10px 14px; border-radius: 16px; background: #f3f6fc; }
+  .d-msg small { display: block; font-size: 13px; color: var(--muted); }
+  .d-msg--me { justify-self: end; background: #e8f5ec; border-bottom-right-radius: 6px; }
+  .d-msg--bot { border-bottom-left-radius: 6px; }
+  .d-tool { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #16653a; font-weight: 500; }
+  .d-tool::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: #1f9d55 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4.5 8.2 2.3 2.3 4.7-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center / 16px no-repeat; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; } .acts span { min-height: 32px; padding: 4px 12px; border-radius: 99px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 500; background: var(--ink); color: #fff; }
+  .acts span + span { background: #f3f6fc; color: var(--ink); }
+  @media (max-width: 639px) { .d-win__body { grid-template-columns: 1fr; min-height: 0; } .inbox { display: none; } .d-win__bar .sp ~ span { display: none; } .d-chat { padding: 14px; } .d-msg { max-width: 92%; } }
+  /* problems and steps: the panels hold one card each, one height per group */
+  .hero--centred .hero__lead { color: var(--ink); }
+  #problems .panel { --p-h: 300px; } #steps .panel { --p-h: 360px; }
+  @media (min-width: 640px) and (max-width: 1023px) { #problems .panel { --p-h: 380px; } }
+  @media (min-width: 640px) and (max-width: 1279px) { #steps { --h: 2 } }
+  @media (max-width: 639px) { #steps article:not(:nth-child(2)) .panel { display: none; } }
+  @media (max-width: 639px) { #problems .panel { --p-h: 250px; } #steps .panel { --p-h: 200px; } }
+  #problems .ly-piece, .ai-tool .ly-piece, #steps .ly-piece { position: absolute; inset: 14% 20px -1px 20px; background: #fff; border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent); border-radius: 12px 12px 0 0;
+    padding: 18px; display: grid; gap: 8px; align-content: start; font: 400 15px/1.4 var(--font-text); }
+  #problems .pc-tag, .ai-tool .pc-tag, #steps .pc-tag { border-radius: 6px; padding: 2px 8px; font-size: 13px; }
+  #problems .pc-row, .ai-tool .pc-row, #steps .pc-row { padding-top: 8px; gap: 12px; }
+  #steps .pc-line span { font-size: 13px; }
+  /* Parent panel: the school diary that stays in the bag, against the panel on the parent's phone (drag to compare) */
+  .dv .wrap { gap: 0; }
+  .dv__lead { margin: 0; color: var(--muted); font-size: 17px; align-self: end; }
+  .dv__frame { position: relative; margin-top: var(--s-6); height: clamp(360px, calc(100svh - 330px), 520px); border-radius: 22px; overflow: hidden; touch-action: pan-y;
+    box-shadow: 0 1px 0 color-mix(in oklab, var(--ink) 8%, transparent), 0 40px 80px -50px rgba(11,27,54,.55) !important; }
+  .dv__paper, .dv__app { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .dv__rows { flex: 1 1 auto; display: grid; grid-template-rows: repeat(4, 1fr); padding: 0 clamp(28px, 5vw, 72px) 50px clamp(60px, 7vw, 110px); }
+  .dv__r { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-width: 0; }
+  /* the diary */
+  .dv__paper { background: #fbf6e6; color: #22316a;
+    background-image: linear-gradient(90deg, transparent calc(clamp(60px, 7vw, 110px) - 16px), rgba(214,69,69,.45) calc(clamp(60px, 7vw, 110px) - 16px), rgba(214,69,69,.45) calc(clamp(60px, 7vw, 110px) - 14px), transparent calc(clamp(60px, 7vw, 110px) - 14px)),
+      repeating-linear-gradient(transparent 0 33px, rgba(104,140,200,.28) 33px 34px);
+    background-position: 0 0, 0 18px; }
+  .dv__paper::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 30% 20%, transparent 55%, rgba(120,90,30,.12)); }
+  .dv__holes { position: absolute; left: clamp(16px, 2vw, 28px); top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-evenly; }
+  .dv__holes i { width: 16px; height: 16px; border-radius: 50%; background: var(--u-bg, #eef2f8); box-shadow: inset 0 2px 3px rgba(0,0,0,.2); }
+  .dv__ph { display: flex; justify-content: space-between; align-items: baseline; padding: 22px clamp(28px, 5vw, 72px) 6px clamp(60px, 7vw, 110px); }
+  .dv__date { font: 700 12px/1 var(--font-text); letter-spacing: .14em; text-transform: uppercase; color: #a3462d; }
+  .dv__hw { font-family: "Segoe Script", "Bradley Hand", "Comic Sans MS", cursive; font-size: clamp(16px, 1.6vw, 22px); transform: rotate(-.6deg); white-space: nowrap; }
+  .dv__ph .dv__hw { font-size: clamp(15px, 1.4vw, 19px); color: #3a3f5c; }
+  .dv__r:nth-child(2) .dv__hw { transform: rotate(.5deg); } .dv__r:nth-child(3) .dv__hw { transform: rotate(-1deg); }
+  .dv__hw u { text-decoration: underline; text-decoration-color: #c92a42; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .dv__dbl { text-decoration-style: double !important; color: #b3243b; }
+  .dv__circle { position: relative; font-weight: 400; color: #b3243b; }
+  .dv__circle::after { content: ""; position: absolute; inset: -6px -9px; border: 2px solid #c92a42; border-radius: 50%; transform: rotate(-8deg); }
+  .dv__cut { font-size: clamp(14px, 1.3vw, 18px) !important; color: #7a7f99; text-decoration: line-through; text-decoration-color: #22316a; }
+  .dv__sign { font: 500 13px/1 var(--font-text); color: #8a8f9c; display: inline-flex; align-items: flex-end; gap: 8px; white-space: nowrap; }
+  .dv__sign i { display: inline-block; width: clamp(60px, 8vw, 120px); border-bottom: 1.5px dashed #8a8f9c; }
+  .dv__stain { position: absolute; right: 18%; bottom: 8%; width: 120px; height: 120px; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, transparent 52%, rgba(150,95,40,.16) 56%, rgba(150,95,40,.05) 64%, transparent 70%); transform: rotate(20deg) scaleX(1.1); }
+  .dv__tag { position: absolute; left: 18px; bottom: 14px; z-index: 2; padding: 5px 11px; border-radius: 999px; background: rgba(34,49,106,.08); color: #22316a; font: 600 12.5px/1.3 var(--font-text); }
+  /* the parent panel */
+  .dv__app { clip-path: inset(0 0 0 var(--x)); background: linear-gradient(160deg, #f4f7ff, #eef1fb); color: var(--ink); }
+  .dv__ah { display: flex; align-items: center; gap: 12px; padding: 18px clamp(28px, 5vw, 72px) 8px clamp(60px, 7vw, 110px); }
+  .dv__ah > span:nth-child(2) b { display: block; font-size: 16px; } .dv__ah small { font-size: 12.5px; color: var(--muted); }
+  .dv__av { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #22316a; color: #fff; font: 700 13px/1 var(--font-text); }
+  .dv__live { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: #16653a; font-weight: 600; }
+  .dv__live i { width: 7px; height: 7px; border-radius: 50%; background: #1f9d55; }
+  .dv__card { margin: 5px 0; padding: 0 18px; border-radius: 14px; background: #fff; box-shadow: 0 1px 0 color-mix(in oklab, var(--ink) 7%, transparent), 0 10px 22px -18px rgba(11,27,54,.4); justify-content: flex-start; gap: clamp(14px, 2vw, 28px); }
+  .dv__k { flex: none; width: clamp(110px, 11vw, 150px); font-size: 12.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .dv__card b.dv__big, .dv__main > b { flex: none; font-size: clamp(17px, 1.6vw, 21px); letter-spacing: -.01em; } .dv__main > b em { font-style: normal; font-size: .7em; color: var(--muted); }
+  .dv__ok { color: #16653a; }
+  .dv__dots { display: flex; gap: 4px; margin-left: auto; } .dv__dots i { width: 9px; height: 9px; border-radius: 3px; background: #9fd8b4; } .dv__dots i.is-a { background: #e8798a; }
+  .dv__cmp { margin-left: auto; display: flex; gap: 16px; font-size: 13.5px; color: var(--muted); white-space: nowrap; } .dv__cmp b { color: var(--ink); }
+  .dv__pdf { padding: 2px 8px; border-radius: 6px; background: #fde8ea; color: #c92a42 !important; font-weight: 700; font-size: 11.5px; }
+  .dv__tag--app { left: auto; right: 18px; background: rgba(36,87,214,.1); color: #1b49b8; }
+  .dv__main { display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 3px; flex: none; }
+  .dv__main .dv__k { width: auto !important; }
+  .dv__card { flex-direction: row-reverse; }
+  .dv__card .dv__cmp, .dv__card .dv__dots { margin-left: 0 !important; margin-right: auto; }
+  @media (min-width: 640px) and (max-height: 820px) {
+    .dv.section { padding-bottom: 28px; }
+    .dv h2 { font-size: clamp(34px, 5.6vh, 48px); }
+    .dv__lead { font-size: 15.5px; }
+    .dv__frame { margin-top: 18px; height: max(300px, calc(100svh - 340px)); }
+    .dv__note { margin-top: 10px; font-size: 14px; }
+    .dv__ph { padding-top: 14px; } .dv__ah { padding-top: 12px; } .dv__rows { padding-bottom: 46px; }
+  }
+  /* the handle */
+  .dv__handle { position: absolute; top: 0; bottom: 0; left: var(--x); width: 0; z-index: 3; pointer-events: none; }
+  .dv__handle::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1.5px; width: 3px; background: #fff; box-shadow: 0 0 0 1px rgba(11,27,54,.12), 0 0 24px rgba(11,27,54,.2); }
+  .dv__handle span { position: absolute; top: 50%; left: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 8px 22px -6px rgba(11,27,54,.45), 0 0 0 1px rgba(11,27,54,.08); transition: transform .2s ease; }
+  .dv__handle svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .dv__frame:hover .dv__handle span, .dv__range:focus-visible ~ .dv__handle span { transform: scale(1.08); }
+  .dv__range { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; -webkit-appearance: none; appearance: none; }
+  .dv__range:focus-visible { opacity: 0; }
+  .dv__frame:has(.dv__range:focus-visible) { outline: 3px solid #9fb8ff; outline-offset: 3px; }
+  .dv__note { margin: var(--s-4) 0 0; font-size: 15px; color: var(--muted); }
+  @media (max-width: 1023px) { .dv__frame { height: 460px; } .dv__cmp span:last-child, .dv__dots { display: none; } .dv__sign { display: none; } }
+  @media (max-width: 639px) { .dv__frame { height: 420px; } .dv__rows { padding: 0 18px 30px 46px; } .dv__ph, .dv__ah { padding-left: 46px; padding-right: 18px; } .dv__cmp, .dv__cut { display: none; } .dv__k { width: 96px; } .dv__hw { white-space: normal; } }
+  /* Fee calls: the AI rings each parent in turn and the list fills with promises and payments */
+  .fc__row { position: relative; transition: background .3s ease; border-radius: 8px; }
+  #problems .fc .pc-head b { font-size: max(14px, 1.9cqw); white-space: nowrap; }
+  #problems .fc .pc-head span { white-space: nowrap; }
+  #problems .fc .pc-row { padding-top: 6px; padding-bottom: 2px; }
+  #problems .fc { gap: 6px; grid-template-columns: minmax(0, 1fr); }
+  #problems .fc > * { min-width: 0; }
+  #problems .fc .pc-head { min-width: 0; }
+  #problems .fc .pc-head b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #problems .fc .pc-head span { flex: none; }
+  #problems .fc .pc-row > .pc-tag { flex: none; }
+  .fc__row.is-on { background: #f4f1ff; box-shadow: -10px 0 0 #f4f1ff, 10px 0 0 #f4f1ff; }
+  .fc__who { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fc__bub { flex: none; max-width: 46%; padding: 2px 9px; border-radius: 10px 10px 10px 3px; background: #fff; border: 1px solid #e3dcff; color: #4c2fb0; font-size: 12.5px; font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    opacity: 0; transform: translateY(6px) scale(.95); transition: opacity .3s ease, transform .3s ease; }
+  .fc__bub.is-on { opacity: 1; transform: none; }
+  #problems .fc .pc-tag { transition: background .3s ease, color .3s ease, transform .2s ease; white-space: nowrap; }
+  #problems .fc .pc-tag.is-call { background: #efeaff; color: #5b3fd6; display: inline-flex; align-items: center; gap: 6px; }
+  #problems .fc .pc-tag.is-call::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #7c5cff; box-shadow: 0 0 0 0 rgba(124,92,255,.6); animation: fc-ring 1s ease-out infinite; }
+  #problems .fc .pc-tag.is-pop { transform: scale(1.1); }
+  .fc__left { font-variant-numeric: tabular-nums; transition: color .3s ease; }
+  .fc__left.is-done { color: #16653a !important; font-weight: 600; }
+  .fc__bar { height: 5px; margin: 2px 0 4px; border-radius: 3px; background: #edf0f6; overflow: hidden; }
+  .fc__bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #1f9d55, #3ccf7e); transition: width .7s cubic-bezier(.2,.8,.2,1); }
+  /* Enquiry call-backs: each new enquiry slides in, the AI rings it back at once */
+  .eq__row { opacity: 0; transform: translateX(18px); transition: opacity .35s ease, transform .45s cubic-bezier(.2,.8,.2,1), background .3s ease; }
+  .eq__row.is-in { opacity: 1; transform: none; }
+  #problems .fc .pc-tag.is-new { background: #e8eefc; color: #1b49b8; }
+  #problems .fc .pc-tag.is-b { background: #e4ecff; color: #1b49b8; }
+  @keyframes fc-ring { 100% { box-shadow: 0 0 0 7px rgba(124,92,255,0); } }
+  @media (prefers-reduced-motion: reduce) { #problems .fc .pc-tag.is-call::before { animation: none; } .fc__bub, .fc__bar i { transition: none; } }
+  /* AI tools: one tool per screen, the words on one side and the tool playing on the other */
+  .ai-tool .wrap > .ai-tool__grid { flex: 1 1 auto; align-items: center; align-content: center; row-gap: var(--s-6); }
+  .ai-tool__text { display: flex; flex-direction: column; gap: 14px; }
+  .ai-tool__text h2 { margin: 0; }
+  .ai-tool__lead { margin: 0; font-size: 18px; color: var(--muted); max-width: 32em; }
+  .ai-tool__step { margin: 0; } .ai-tool__step span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; background: #efeaff; color: #5b3fd6; font: 600 12.5px/1.4 var(--font-text); }
+  .ai-tool__step span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #7c5cff; }
+  .ai-tool__pts { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+  .ai-tool__pts li { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; }
+  .ai-tool__pts li::before { content: ""; flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; background: #e8f5ec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4.5 8.2 2.3 2.3 4.7-5' fill='none' stroke='%2316653a' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
+  .ai-tool__vis { min-width: 0; }
+  .ai-tool .ai-tool__vis > .panel { --p-h: clamp(340px, calc(100svh - 300px), 540px); border-radius: var(--r-lg, 16px); }
+  .ai-tool .ai-tool__vis .ly-piece { inset: 8% 24px -1px 24px; }
+  @media (min-width: 1024px) { .ai-tool--flip .ai-tool__vis { order: -1; } .ai-tool--flip .ai-tool__text { grid-column: 8 / span 5; } .ai-tool--flip .ai-tool__vis { grid-column: 1 / span 7; } .ai-tool:not(.ai-tool--flip) .ai-tool__vis { grid-column: 6 / span 7; } }
+  @media (max-width: 1023px) { .ai-tool .ai-tool__vis > .panel { --p-h: 400px; } }
+  @media (max-width: 639px) { .ai-tool .ai-tool__vis > .panel { --p-h: 380px; } .ai-tool .ai-tool__vis .ly-piece { inset: 6% 10px -1px 10px; } .ai-tool__lead { font-size: 16px; } }
+  /* Ask EduBuddy: the assistant's orb and a chat that plays itself */
+  .ai-tool .askd { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; font: 400 14px/1.4 var(--font-text); }
+  .askd__top { display: flex; align-items: center; gap: 9px; padding: 10px 14px; border-bottom: 1px solid color-mix(in oklab, var(--ink) 8%, transparent); }
+  .askd__top b { font-weight: 600; font-size: 14px; }
+  .askd__status { margin-left: auto; font-size: 12px; color: #16653a; display: inline-flex; align-items: center; gap: 5px; }
+  .askd__status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #1f9d55; }
+  .askd__status.is-busy { color: #5b45d6; } .askd__status.is-busy::before { background: #7c5cff; animation: askd-blink 1s ease-in-out infinite; }
+  .askd__orb { position: relative; flex: none; width: 24px; height: 24px; border-radius: 50%; overflow: hidden; isolation: isolate;
+    background: radial-gradient(circle at 50% 45%, #fff, #eef0ff 55%, #dfe3fb);
+    box-shadow: inset -3px -5px 10px rgba(67,56,202,.2), 0 6px 14px -6px rgba(99,102,241,.6); }
+  .askd__orb::before { content: ""; position: absolute; inset: -8%; z-index: -1; filter: blur(2px) saturate(1.1); animation: askd-spin 14s linear infinite;
+    background: radial-gradient(58% 34% at 62% 40%, rgba(67,56,202,.95), transparent 72%), radial-gradient(40% 26% at 46% 58%, rgba(147,51,234,.85), transparent 72%),
+      radial-gradient(34% 24% at 74% 26%, rgba(59,130,246,.8), transparent 70%), radial-gradient(38% 26% at 30% 74%, rgba(249,115,22,.85), transparent 72%),
+      radial-gradient(30% 22% at 22% 52%, rgba(236,72,153,.75), transparent 72%); }
+  .askd__orb::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: radial-gradient(circle at 32% 22%, rgba(255,255,255,.95), rgba(255,255,255,.45) 16%, transparent 36%), radial-gradient(circle at 50% 50%, transparent 58%, rgba(255,255,255,.55) 74%, rgba(255,255,255,.95) 100%); }
+  .askd__orb--big { width: 64px; height: 64px; box-shadow: inset -6px -10px 22px rgba(67,56,202,.18), 0 18px 36px -14px rgba(99,102,241,.55), 0 0 40px rgba(236,72,153,.18); }
+  .askd__orb--big::before { filter: blur(4px) saturate(1.1); }
+  .askd.is-busy .askd__orb::before { animation-duration: 1.4s; }
+  .askd.is-busy .askd__top .askd__orb { animation: askd-pulse 1.4s ease-in-out infinite; }
+  .askd__chat { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 12px 14px; overflow: hidden;
+    mask-image: linear-gradient(transparent, #000 28px); -webkit-mask-image: linear-gradient(transparent, #000 28px); }
+  .askd__hi { margin: auto; display: grid; justify-items: center; gap: 10px; text-align: center; color: var(--muted); font-size: 13.5px; transition: opacity .35s ease, transform .35s ease; }
+  .askd__hi p { margin: 0; }
+  .askd__hi.is-gone { opacity: 0; transform: scale(.92); }
+  .askd__msg { flex: none; max-width: 86%; padding: 8px 11px; border-radius: 14px; animation: askd-in .35s cubic-bezier(.2,.8,.2,1) both; }
+  .askd__msg--me { align-self: flex-end; background: var(--blue, #2457d6); color: #fff; border-bottom-right-radius: 5px; }
+  .askd__msg--ai { align-self: flex-start; display: flex; gap: 8px; align-items: flex-start; max-width: 92%; padding: 0; }
+  .askd__msg--ai .askd__orb { margin-top: 2px; }
+  .askd__bub { padding: 8px 11px; border-radius: 14px; border-top-left-radius: 5px; background: #f3f6fc; }
+  .askd__dots { display: inline-flex; gap: 4px; padding: 4px 2px; }
+  .askd__dots i { width: 6px; height: 6px; border-radius: 50%; background: #7c5cff; animation: askd-dot 1s ease-in-out infinite; }
+  .askd__dots i:nth-child(2) { animation-delay: .15s; } .askd__dots i:nth-child(3) { animation-delay: .3s; }
+  .askd__think { color: var(--muted); font-size: 12.5px; display: flex; align-items: center; gap: 8px; }
+  .askd__rows { display: grid; gap: 3px; margin-top: 4px; min-width: 190px; }
+  .askd__rows span { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; border-top: 1px solid color-mix(in oklab, var(--ink) 8%, transparent); font-size: 13px; animation: askd-in .3s ease both; }
+  .askd__rows b { font-weight: 600; color: #16653a; }
+  .askd__card { margin-top: 2px; padding: 9px 11px; border-radius: 12px; background: #fff; border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent); min-width: 210px; }
+  .askd__card small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .askd__card p { margin: 3px 0 8px; font-size: 13px; }
+  .askd__btns { display: flex; gap: 6px; }
+  .askd__btns span { padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid color-mix(in oklab, var(--ink) 14%, transparent); transition: transform .15s ease, background .2s ease; }
+  .askd__btns span:first-child { background: var(--ink, #0b1b36); color: #fff; border-color: transparent; }
+  .askd__btns span.is-press { transform: scale(.92); }
+  .askd__ok { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #e8f5ec; color: #16653a; font-size: 12.5px; font-weight: 600; animation: askd-in .3s ease both; }
+  .askd__input { display: flex; align-items: center; gap: 2px; margin: 0 12px 12px; padding: 6px 6px 6px 12px; border-radius: 999px; font-size: 13px; min-height: 36px;
+    border: 1.5px solid transparent; background: linear-gradient(#fff, #fff) padding-box, conic-gradient(from 225deg, #f43f5e, #fb923c 12%, #facc15 22%, #4ade80 34%, #22d3ee 46%, #3b82f6 56%, #94a3b8 70%, #cbd5e1 80%, #c084fc 90%, #f43f5e) border-box; }
+  .askd__input [data-typing]:empty::before { content: "Ask about students, fees, marks…"; color: var(--muted); }
+  .askd__caret { width: 1.5px; height: 15px; background: var(--ink); animation: askd-blink 1s steps(1) infinite; }
+  .askd__send { margin-left: auto; flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--ink, #0b1b36); transition: transform .15s ease; }
+  .askd__send.is-press { transform: scale(.85); }
+  .askd__send svg { width: 13px; height: 13px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  /* Check answers: a photo of the copy, the AI's scan, marks per question, the teacher approves */
+  .ai-tool .chk { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; font: 400 13.5px/1.35 var(--font-text); }
+  .chk__who { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chk.is-busy .askd__orb::before { animation-duration: 1.4s; }
+  .chk.is-busy .chk__top .askd__orb { animation: askd-pulse 1.4s ease-in-out infinite; }
+  .chk__body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: 14px; padding: 12px 14px 14px; }
+  /* Answer checking: a red pen on the copy, then the teacher's review */
+  .ak__page, .ak__review { position: absolute; inset: 12px 14px 14px; transition: opacity .45s ease, transform .55s cubic-bezier(.2,.8,.2,1); }
+  .ak__page { padding: 10px 14px; border-radius: 6px; background: #fffef8; border: 1px solid #ece4cf; box-shadow: 0 12px 26px -16px rgba(11,27,54,.4);
+    background-image: linear-gradient(90deg, transparent 0 36px, rgba(214, 69, 69, .35) 36px 37px, transparent 37px), repeating-linear-gradient(transparent 0 25px, #e5ebf5 25px 26px);
+    display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+  .ak__page.is-out { opacity: 0; transform: translateX(-24px) scale(.97); }
+  .ak__review { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; overflow: hidden; }
+  .ak__review .chk__foot { margin-top: auto; padding-top: 6px; }
+  .ak__review .chk__list { gap: 4px; }
+  .ak__review .chk__note { padding: 5px 9px; }
+  .ak__review .chk__list, .ak__review .chk__note { flex: none; }
+  .ak__review .chk__row { padding: 3px 8px; }
+  .ak__review.is-out { opacity: 0; transform: translateX(28px) scale(.97); pointer-events: none; }
+  .ak__hw { font-family: "Segoe Script", "Bradley Hand", "Comic Sans MS", cursive; color: #1d3a8a; font-size: 13px; }
+  .ak__hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-left: 30px; margin-bottom: 2px; }
+  .ak__q { display: flex; align-items: baseline; gap: 8px; min-height: 26px; }
+  .ak__q > b { width: 22px; flex: none; color: #8b93a6; font-size: 12px; }
+  .ak__q > .ak__hw { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 7px; margin-bottom: -7px; }
+  .ak__m { flex: none; display: inline-flex; align-items: center; gap: 4px; min-width: 64px; justify-content: flex-end; color: #d23c3c; font-family: "Segoe Script", "Bradley Hand", "Comic Sans MS", cursive; font-size: 14px; font-weight: 700; }
+  .ak__m i, .ak__m em { font-style: normal; opacity: 0; transform: translateY(3px) rotate(-6deg); transition: opacity .25s ease .25s, transform .3s ease .25s; }
+  .ak__m em { font-size: 12px; font-weight: 400; }
+  .ak__m.is-on i, .ak__m.is-on em { opacity: 1; transform: rotate(-6deg); }
+  .ak__tick { width: 20px; height: 15px; fill: none; stroke: #d23c3c; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 32; stroke-dashoffset: 32; transition: stroke-dashoffset .35s ease; }
+  .ak__m.is-on .ak__tick { stroke-dashoffset: 0; }
+  .ak__wave { position: relative; }
+  .ak__wave::after { content: ""; position: absolute; left: -3px; bottom: -6px; height: 6px; width: 0; transition: width .5s ease;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 3q2.5-3 5 0t5 0' fill='none' stroke='%23d23c3c' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x; }
+  .ak__wave.is-on::after { width: calc(100% + 8px); }
+  .ak__score { position: relative; flex: none; padding: 2px 12px; margin-right: 6px; color: #d23c3c; font-family: "Segoe Script", "Bradley Hand", "Comic Sans MS", cursive; font-size: 13px; opacity: 0; transition: opacity .3s ease; }
+  .ak__score b { font-size: 18px; }
+  .ak__score svg { position: absolute; left: -10px; top: -7px; width: calc(100% + 20px); height: calc(100% + 14px); fill: none; stroke: #d23c3c; stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 190; stroke-dashoffset: 190; transition: stroke-dashoffset .7s ease .2s; }
+  .ak__score.is-on { opacity: 1; } .ak__score.is-on svg { stroke-dashoffset: 0; }
+  .ak.is-busy .askd__orb::before { animation-duration: 1.4s; }
+  .ak.is-busy .askd__top .askd__orb { animation: askd-pulse 1.4s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .ak__tick, .ak__wave::after, .ak__score svg, .ak__m i, .ak__m em, .ak__page, .ak__review { transition: none !important; } }
+  .chk__side { min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; overflow: hidden; }
+  .chk__list { display: grid; gap: 5px; flex: none; }
+  .chk__note { flex: none; }
+  .chk__row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; background: #f3f6fc; animation: askd-in .3s cubic-bezier(.2,.8,.2,1) both; }
+  .chk__row span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chk__row b { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; padding: 1px 7px; border-radius: 6px; background: #e8f5ec; color: #16653a; transition: background .25s ease, color .25s ease, transform .2s ease; }
+  .chk__row.is-warn { background: #fff8eb; }
+  .chk__row.is-warn b { background: #fff2dc; color: #8a4b05; }
+  .chk__row b.is-bump { transform: scale(1.18); background: #dfe8ff; color: #1b49b8; }
+  .chk__step { flex: none; display: inline-flex; gap: 3px; }
+  .chk__step i { width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; font: 700 12px/1 var(--font-text); font-style: normal; background: #fff; border: 1px solid color-mix(in oklab, var(--ink) 14%, transparent); transition: transform .15s ease, background .2s ease; }
+  .chk__step i.is-press { transform: scale(.85); background: #dfe8ff; }
+  .chk__note { padding: 7px 9px; border-radius: 8px; background: #f1ecff; color: #4c2fb0; font-size: 12.5px; animation: askd-in .3s ease both; }
+  .chk__note b { font-weight: 600; }
+  .chk__foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid color-mix(in oklab, var(--ink) 8%, transparent); animation: askd-in .3s ease both; }
+  .chk__total b { font-size: 18px; font-variant-numeric: tabular-nums; display: inline-block; transition: transform .2s ease; }
+  .chk__total b.is-bump { transform: scale(1.2); color: #1b49b8; }
+  .chk__approve { padding: 5px 12px; border-radius: 999px; background: var(--ink, #0b1b36); color: #fff; font-size: 12.5px; font-weight: 600; transition: transform .15s ease, background .25s ease; white-space: nowrap; }
+  .chk__approve.is-press { transform: scale(.9); }
+  .chk__approve.is-done { background: #1f9d55; }
+  /* Test paper */
+  .tp.is-busy .askd__orb::before, .rc.is-busy .askd__orb::before { animation-duration: 1.4s; }
+  .tp.is-busy .askd__top .askd__orb, .rc.is-busy .askd__top .askd__orb { animation: askd-pulse 1.4s ease-in-out infinite; }
+  .tp__stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  .tp__form, .tp__paper { position: absolute; inset: 12px 14px 14px; transition: opacity .45s ease, transform .55s cubic-bezier(.2,.8,.2,1); }
+  .tp__form { display: flex; flex-direction: column; gap: 10px; }
+  .tp__form.is-out { opacity: 0; transform: translateX(-24px) scale(.97); pointer-events: none; }
+  .tp__title { margin: 0; font-size: 14px; font-weight: 600; }
+  .tp__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 12px; align-content: start; }
+  .tp__field { display: grid; gap: 3px; min-width: 0; }
+  .tp__field small { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .tp__sel { position: relative; display: block; padding: 6px 26px 6px 10px; border-radius: 8px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted);
+    border: 1px solid color-mix(in oklab, var(--ink) 14%, transparent); background: #fff; transition: border-color .25s ease, box-shadow .25s ease, color .2s ease, background .25s ease; }
+  .tp__sel::after { content: ""; position: absolute; right: 10px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); opacity: .6; }
+  .tp__sel.is-focus { border-color: var(--blue, #2457d6); box-shadow: 0 0 0 3px rgba(36,87,214,.15); }
+  .tp__sel.is-set { color: var(--ink); font-weight: 600; background: #f7f9ff; }
+  .tp__go { align-self: flex-start; margin-top: auto; }
+  .tp__paper.is-out { opacity: 0; transform: translateX(28px) scale(.97); pointer-events: none; }
+  .tp__paper { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 8px; background: #fff; border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent); box-shadow: 0 10px 24px -16px rgba(11,27,54,.4); overflow: hidden; }
+  .tp__head { text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid var(--ink); }
+  .tp__head b { display: block; font-size: 13px; letter-spacing: .02em; }
+  .tp__head span { font-size: 10.5px; color: var(--muted); }
+  .tp__qs { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 5px; overflow: hidden; }
+  .tp__q { display: flex; gap: 6px; font-size: 12.5px; animation: askd-in .3s ease both; }
+  .tp__q b { flex: none; }
+  .tp__q span { flex: 1; min-width: 0; }
+  .tp__q em { flex: none; font-style: normal; color: var(--muted); font-size: 11.5px; }
+  .tp__key { font-size: 12.5px; font-weight: 600; color: #16653a; white-space: nowrap; }
+  .tp__foot { padding-top: 6px; }
+  /* Scan receipt: handwriting found by the AI, then the slip turns over into a paid digital receipt */
+  .tp.is-busy .askd__orb::before, .rc.is-busy .askd__orb::before { animation-duration: 1.4s; }
+  .rc__stage { position: relative; flex: 1 1 auto; min-height: 0; display: grid; place-items: center; padding: 12px; perspective: 1100px; overflow: hidden;
+    background: radial-gradient(70% 80% at 50% 40%, #eef2fa, #fff 75%); }
+  .rc__flip { position: relative; width: min(330px, 92%); aspect-ratio: 1.55; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.3,.7,.2,1); transform: rotate(-4deg) translateY(-140%); }
+  .rc__flip.is-in { transform: rotate(-4deg); }
+  .rc__flip.is-straight { transform: rotate(0deg) scale(1.02); }
+  .rc__flip.is-flipped { transform: rotateY(180deg); }
+  .rc__face { position: absolute; inset: 0; border-radius: 8px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+  .rc__front { padding: 10px 12px; background: #fffbea; border: 1px solid #eadfb8; box-shadow: 0 16px 30px -16px rgba(11,27,54,.45);
+    background-image: repeating-linear-gradient(transparent 0 21px, #eadfb8 21px 22px); background-position: 0 30px; font-size: 11px; color: #5c5a4c; }
+  .rc__front p { margin: 0 0 5px; white-space: nowrap; }
+  .rc__hd { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .rc__hd b { letter-spacing: .14em; color: #23365e; font-size: 11px; }
+  .rc__hd span { color: #b23b3b; } .rc__hd u { text-decoration: none; font-family: "Segoe Script", "Bradley Hand", "Comic Sans MS", cursive; font-size: 13px; }
+  .rc__hw { position: relative; font-family: "Segoe Script", "Bradley Hand", "Comic Sans MS", cursive; color: #1d3a8a; font-size: 13.5px; }
+  .rc__hw--long { font-size: 12px; }
+  .rc__ft { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+  .rc__amt { font-size: 18px; font-weight: 700; }
+  .rc__sig { position: absolute; right: 12px; bottom: 6px; width: 60px; fill: none; stroke: #23365e; stroke-width: 1.6; stroke-linecap: round; opacity: .7; }
+  .rc__hw[data-box]::before { content: ""; position: absolute; inset: -3px -5px; border: 1.5px solid #7c5cff; border-radius: 5px; background: rgba(124,92,255,.08); opacity: 0; transform: scale(1.25); transition: opacity .25s ease, transform .3s cubic-bezier(.2,.8,.2,1); }
+  .rc__hw[data-box]::after { content: attr(data-box); position: absolute; left: -5px; bottom: calc(100% + 4px); padding: 1px 6px; border-radius: 4px; background: #7c5cff; color: #fff; font: 600 9.5px/1.5 var(--font-text); white-space: nowrap; opacity: 0; transform: translateY(4px); transition: opacity .25s ease, transform .25s ease; }
+  .rc__hw.is-found::before { opacity: 1; transform: none; }
+  .rc__hw.is-now::after { opacity: 1; transform: none; }
+  .rc__back { transform: rotateY(180deg); padding: 12px 14px; background: #fff; border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent); box-shadow: 0 18px 36px -18px rgba(11,27,54,.5); display: flex; flex-direction: column; gap: 7px; font-size: 12.5px; }
+  .rc__bh { display: flex; align-items: center; gap: 8px; padding-bottom: 7px; border-bottom: 1px dashed color-mix(in oklab, var(--ink) 18%, transparent); }
+  .rc__bh b { font-size: 13px; }
+  .rc__bh .askd__orb { width: 18px; height: 18px; }
+  .rc__line { display: flex; justify-content: space-between; gap: 10px; } .rc__line span { color: var(--muted); } .rc__line b { font-weight: 600; white-space: nowrap; }
+  .rc__months { display: flex; gap: 5px; margin-top: auto; }
+  .rc__months span { flex: 1; text-align: center; padding: 3px 0; border-radius: 6px; background: #f1f3f8; color: var(--muted); font-size: 11px; font-weight: 600; transition: background .4s ease, color .4s ease, transform .3s ease; }
+  .rc__months span.is-paid { background: #e8f5ec; color: #16653a; }
+  .rc__months span.is-now { background: #1f9d55; color: #fff; transform: scale(1.08); }
+  .rc__stamp { position: absolute; right: 18px; bottom: 44px; padding: 3px 12px; border: 2.5px solid #1f9d55; border-radius: 6px; color: #1f9d55; font: 800 18px/1.2 var(--font-text); letter-spacing: .14em; opacity: 0; transform: rotate(-14deg) scale(1.8); }
+  .rc__stamp.is-on { animation: rc-stamp .45s cubic-bezier(.3,1.6,.5,1) forwards; }
+  .rc__toast { position: absolute; right: 10px; bottom: 10px; display: flex; align-items: center; gap: 8px; max-width: 78%; padding: 8px 11px 8px 8px; border-radius: 12px; background: #fff; box-shadow: 0 12px 30px -10px rgba(11,27,54,.35), 0 0 0 1px color-mix(in oklab, var(--ink) 8%, transparent);
+    opacity: 0; transform: translateY(16px) scale(.96); transition: opacity .35s ease, transform .45s cubic-bezier(.2,.8,.2,1); font-size: 12px; line-height: 1.3; }
+  .rc__toast.is-on { opacity: 1; transform: none; }
+  .rc__toast b { display: block; font-size: 12.5px; } .rc__toast small { color: var(--muted); } .rc__toast i { font-style: normal; color: #34b7f1; font-weight: 700; }
+  .rc__wa { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #25d366; }
+  .rc__wa svg { width: 16px; height: 16px; fill: #fff; }
+  @keyframes rc-stamp { 0% { opacity: 0; transform: rotate(-14deg) scale(1.8); } 100% { opacity: .95; transform: rotate(-14deg) scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .rc__flip, .rc__toast, .rc__hw::before, .rc__hw::after { transition: none !important; } .rc__stamp.is-on { animation: none; opacity: .95; transform: rotate(-14deg); } }
+  @keyframes chk-scan { 0% { top: -30%; } 100% { top: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .chk__beam, .chk__row, .chk__note, .chk__foot { animation: none !important; } }
+  @keyframes askd-spin { to { transform: rotate(360deg); } }
+  @keyframes askd-pulse { 50% { transform: scale(1.12); } }
+  @keyframes askd-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+  @keyframes askd-dot { 0%, 80%, 100% { transform: translateY(0); opacity: .45; } 40% { transform: translateY(-4px); opacity: 1; } }
+  @keyframes askd-blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .askd__orb::before, .askd__caret, .askd__dots i, .askd__msg, .askd__rows span, .askd__ok { animation: none !important; } }
+  /* app frame (sections-library.md, app-frame: the whole recipe) */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+
+  .pc-attpane { padding: 18px 24px; display: grid; align-content: start; font: 400 15px/1.4 var(--font-text); }
+  .pc-attpane .pc-tag, .pc-attpane .pc-meta { font-size: 13px; }
+  .pc-attpane .pc-tag { padding: 2px 8px; border-radius: 6px; justify-self: start; }
+  .pc-attpane__head { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 12px; }
+  .pc-attpane__head b { font-weight: 500; }
+  .pc-attpane__head span { color: var(--muted); font-size: 14px; }
+  .pc-attpane__sum { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 10px 0 14px; color: var(--muted); font-size: 14px; border-bottom: 1px solid var(--u-line, #e6e9ef); }
+  .pc-attpane__sum b { color: var(--ink); font-weight: 500; }
+  .pc-say { margin: 14px 0 0; max-width: 78%; padding: 10px 14px; border-radius: 12px; background: #f3f6fc; }
+  .pc-say span { display: block; font-size: 13px; color: var(--muted); }
+  .pc-say.is-them { justify-self: end; background: #e7f6ec; }
+  .pc-callcard { width: 640px; }
+  @media (max-width: 639px) { .pc-callcard { width: 420px; } }
+  .pc-attpane__row { display: grid; grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--u-line, #e6e9ef); }
+  /* parents 2x2: one panel height for the group */
+  @media (min-width: 1024px) { #features .frame--split { aspect-ratio: 1 / 1; } }
+  #results .panel { --p-h: 300px; }
+  @media (max-width: 639px) { #results .panel { --p-h: 200px; } }
+  #results .ly-piece { position: absolute; inset: 22% 24px -1px 24px; align-content: start; border-bottom: 0; border-radius: 12px 12px 0 0; background: #fff; border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
+    padding: 20px; display: grid; gap: 10px; font: 400 15px/1.4 var(--font-text); container-type: inline-size; }
+  #results .ly-piece.pc-wa { background: #e7f6ec; }
+  #results .pc-reply { justify-self: start; background: #fff; border-radius: 8px; padding: 8px 12px; }
+  #results .pc-tag, #results .pc-btn { border-radius: 6px; padding: 2px 8px; font-size: 13px; }
+  #results .pc-row { padding-top: 8px; gap: 12px; }
+  #results .pc-big { font-size: 28px; }
+
+  #features [role="tabpanel"] { margin-top: var(--s-6); }
+  /* the parent panel (sections-library.md, chapter: one wide frame, four names under it) */
+  .pc-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 4px 0 6px; }
+  .pc-days i { font: 400 13px/30px var(--font-mono); text-align: center; border-radius: 6px; background: #e8f5ec; color: #16653a; }
+  .pc-days i.is-a { background: #fde8ea; color: #a3243a; }
+  .pc-due { display: grid; gap: 4px; padding: 12px 14px; border-radius: 10px; background: #f3f6fc; }
+  /* comparison table: rows of the 12-column grid, each closed by a hairline */
+  .pc-register { width: 560px; background: #fffdf5; padding: 20px 22px; display: grid; gap: 0; font: 400 15px/1.3 var(--font-text); }
+  .pc-register__head { display: flex; justify-content: space-between; padding-bottom: 10px; border-bottom: 2px solid #c9b88f; }
+  .pc-register__row { display: grid; grid-template-columns: 1fr repeat(4, 28px); align-items: center; padding: 9px 0; border-bottom: 1px solid #e5dcc4; }
+  .pc-register__row i { font: 400 16px/1 var(--font-mono); text-align: center; color: #3b4a63; }
+  .pc-register__row i.is-a { color: #a3243a; }
+  .ctable [role="row"] { padding-block: var(--s-4); border-bottom: 1px solid var(--line); align-items: start; }
+  .ctable [role="row"]:first-child { padding-top: 0; }
+  .ctable [role="columnheader"] { font-weight: 500; }
+  .ctable .is-old { color: var(--muted); }
+  @media (max-width: 639px) { .ctable [role="row"] { row-gap: var(--s-1); } .ctable [role="row"]:first-child { display: none; } .ctable [data-label]::before { content: attr(data-label) ": "; color: var(--muted); } }
+
+  .trial-frame { margin-top: var(--s-6); --p-h: 300px; height: var(--p-h); }
+  @media (max-width: 639px) { .trial-frame { --p-h: 240px; } }
+  /* the close word, hand-set per breakpoint (sections-library.md, close-word) */
+  .close__word { font-size: min(296px, (100vw - 2 * var(--gut)) / 4.5); line-height: 1; padding-top: .04em; }
+  /* form: the one checkbox group */
+  .form > .field:has(textarea) { grid-column: 1 / -1; }
+  /* the free-trial form: a white card with a header, soft fields, one full-width button */
+  #sign-up .form-panel { background: #fff; border: 1px solid color-mix(in oklab, var(--ink) 10%, transparent); box-shadow: 0 28px 70px -36px rgb(11 27 54 / .45); padding: 32px; }
+  .form-head { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid color-mix(in oklab, var(--ink) 8%, transparent); }
+  .form-head__title { margin: 0; font: 500 24px/1.2 var(--font-display); letter-spacing: -0.02em; }
+  .form-head__sub { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+  .opt { color: var(--muted); font-weight: 400; font-size: 13px; }
+  #sign-up .field label, .ms-label { font-size: 14px; font-weight: 500; }
+  #sign-up .field :is(input:not([type="checkbox"]), select, textarea), .ms summary { width: 100%; min-height: 50px; padding: 0 14px; border: 1px solid color-mix(in oklab, var(--ink) 14%, transparent); border-radius: 10px; background-color: #f7f9fc; font: 400 16px/1.4 var(--font-text); color: var(--ink); transition: border-color .15s, box-shadow .15s, background-color .15s; }
+  #sign-up .field textarea { padding: 12px 14px; min-height: 96px; resize: vertical; }
+  #sign-up .field :is(input:not([type="checkbox"]), select, textarea):focus, .ms[open] summary { outline: none; background-color: #fff; border-color: var(--action); box-shadow: 0 0 0 4px rgb(36 87 214 / .14); }
+  #sign-up .field ::placeholder { color: #6b7689; }
+  #sign-up .field select { appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%230b1b36' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center; background-size: 12px; }
+  .phone-wrap { position: relative; display: block; }
+  .phone-wrap__cc { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; pointer-events: none; }
+  #sign-up .field .phone-wrap input:not([type="checkbox"]) { padding-left: 52px; }
+  #sign-up .form .btn-row { grid-column: 1 / -1; }
+  #sign-up .form .btn-row .btn { width: 100%; }
+  .form-trust { grid-column: 1 / -1; margin: 0; text-align: center; color: var(--ink); font-size: 14px; }
+  #sign-up .form__status { grid-column: 1 / -1; text-align: center; }
+  @media (max-width: 639px) { #sign-up .form-panel { padding: 22px 18px; } .form-head__title { font-size: 21px; } }
+  /* "Interested in": a dropdown that takes several choices */
+  .ms-label { display: block; margin-bottom: var(--s-2); font-size: 14px; font-weight: 500; }
+  .ms { position: relative; }
+  .ms summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+  .ms:not(:has(input:checked)) summary span { color: #5d6a7e; }
+  .ms summary::-webkit-details-marker { display: none; }
+  .ms summary::after { content: ""; width: 8px; height: 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); flex: none; }
+  .ms[open] summary { border-color: var(--action); }
+  .ms summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ms__list { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); display: grid; padding: 6px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); box-shadow: 0 16px 40px -20px rgb(11 27 54 / .4); }
+  .ms__list label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px; border-radius: 6px; font-weight: 400; cursor: pointer; }
+  .ms__list label:hover { background: var(--surface); }
+  .ms__list input { width: 18px; height: 18px; margin: 0; accent-color: var(--action); }
+  .form-panel { background: var(--g-alt, var(--surface)); padding: var(--s-7); border-radius: var(--r-lg); }
+  @media (max-width: 639px) { .form-panel { padding: var(--s-5); } }
+  /* no shadows anywhere on the page (the focus outline on fields stays) */
+  :is(.ly-piece, .ui, .ui-panel, .d-win, .form-panel, .ms__list, .frame, .panel, .card, .btn, .pill, .hero__window, .nav) { box-shadow: none !important; }
+  .ly-collage .ly-piece, #sign-up .form-panel { box-shadow: none !important; }
+  /* the tools grow with their panel (its height follows the screen's): larger type and room on a tall screen */
+  @media (min-width: 640px) and (max-width: 1023px), (min-width: 1024px) and (min-height: 670px) {
+    .ai-tool .askd, .ai-tool .chk { font-size: 15px; }
+    .ai-tool .askd__top { padding: 12px 16px; gap: 10px; } .ai-tool .askd__top b { font-size: 15px; } .ai-tool .askd__top .askd__orb { width: 28px; height: 28px; }
+    .ai-tool .chk__who, .ai-tool .askd__status { font-size: 13px; }
+    .ai-tool .askd__chat { gap: 10px; padding: 14px 18px; }
+    .ai-tool .askd__msg { padding: 10px 14px; font-size: 15px; } .ai-tool .askd__bub { padding: 10px 14px; }
+    .ai-tool .askd__msg--ai { padding: 0; } .ai-tool .askd__msg--ai .askd__orb { width: 28px; height: 28px; }
+    .ai-tool .askd__orb--big { width: 84px; height: 84px; } .ai-tool .askd__hi { font-size: 15px; gap: 14px; }
+    .ai-tool .askd__rows { min-width: 240px; } .ai-tool .askd__rows span { font-size: 14.5px; padding: 5px 0; }
+    .ai-tool .askd__card { min-width: 260px; padding: 12px 14px; } .ai-tool .askd__card p { font-size: 15px; } .ai-tool .askd__btns span { font-size: 13.5px; padding: 6px 14px; }
+    .ai-tool .askd__input { margin: 0 16px 16px; min-height: 44px; font-size: 14.5px; padding-left: 16px; } .ai-tool .askd__send { width: 32px; height: 32px; }
+    .ai-tool .ak__page { padding: 14px 18px; gap: 6px; background-image: linear-gradient(90deg, transparent 0 42px, rgba(214,69,69,.35) 42px 43px, transparent 43px), repeating-linear-gradient(transparent 0 33px, #e5ebf5 33px 34px); }
+    .ai-tool .ak__hw { font-size: 16px; } .ai-tool .ak__q { min-height: 34px; } .ai-tool .ak__q > b { width: 28px; font-size: 13.5px; }
+    .ai-tool .ak__m { font-size: 17px; min-width: 86px; } .ai-tool .ak__m em { font-size: 14px; } .ai-tool .ak__tick { width: 26px; height: 20px; }
+    .ai-tool .ak__score { font-size: 15px; } .ai-tool .ak__score b { font-size: 24px; } .ai-tool .ak__hd { padding-left: 36px; margin-bottom: 6px; }
+    .ai-tool .chk__row { padding: 9px 12px; font-size: 15px; } .ai-tool .ak__review .chk__row { padding: 7px 12px; } .ai-tool .chk__list { gap: 7px; }
+    .ai-tool .chk__note { padding: 9px 12px; font-size: 14px; } .ai-tool .chk__total b { font-size: 22px; } .ai-tool .chk__approve { font-size: 14px; padding: 7px 16px; }
+    .ai-tool .chk__step i { width: 22px; height: 22px; font-size: 14px; }
+    .ai-tool .tp__form { gap: 14px; } .ai-tool .tp__title { font-size: 16px; } .ai-tool .tp__grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px 16px; }
+    .ai-tool .tp__field small { font-size: 11.5px; } .ai-tool .tp__sel { font-size: 15px; padding: 9px 30px 9px 12px; border-radius: 10px; }
+    .ai-tool .tp__paper { padding: 14px 18px; gap: 9px; } .ai-tool .tp__head b { font-size: 16px; } .ai-tool .tp__head span { font-size: 12.5px; }
+    .ai-tool .tp__q { font-size: 14.5px; gap: 8px; } .ai-tool .tp__q em { font-size: 13px; } .ai-tool .tp__key { font-size: 14px; }
+    .ai-tool .tp__q:nth-child(n+6) { display: none; }
+    .ai-tool .rc__flip { width: min(420px, 80%); }
+    .ai-tool .rc__front { padding: 14px 16px; font-size: 13px; background-image: repeating-linear-gradient(transparent 0 27px, #eadfb8 27px 28px); background-position: 0 40px; }
+    .ai-tool .rc__front p { margin-bottom: 8px; } .ai-tool .rc__hd b { font-size: 13px; } .ai-tool .rc__hw { font-size: 16.5px; } .ai-tool .rc__hw--long { font-size: 14.5px; } .ai-tool .rc__amt { font-size: 23px; }
+    .ai-tool .rc__hw[data-box]::after { font-size: 11px; } .ai-tool .rc__sig { width: 80px; }
+    .ai-tool .rc__back { padding: 16px 18px; gap: 10px; font-size: 14.5px; } .ai-tool .rc__bh b { font-size: 15px; } .ai-tool .rc__bh .askd__orb { width: 22px; height: 22px; }
+    .ai-tool .rc__months span { font-size: 13px; padding: 5px 0; } .ai-tool .rc__stamp { font-size: 24px; padding: 4px 16px; bottom: 56px; }
+    .ai-tool .rc__toast { font-size: 13px; padding: 10px 14px 10px 10px; right: 16px; bottom: 16px; } .ai-tool .rc__toast b { font-size: 14px; } .ai-tool .rc__wa { width: 34px; height: 34px; }
+  }
+  @media (min-width: 1200px) and (min-height: 770px) {
+    .ai-tool .askd, .ai-tool .chk { font-size: 16px; }
+    .ai-tool .askd__top { padding: 14px 20px; } .ai-tool .askd__top b { font-size: 16.5px; } .ai-tool .askd__top .askd__orb { width: 32px; height: 32px; }
+    .ai-tool .askd__msg { font-size: 16px; padding: 11px 16px; } .ai-tool .askd__bub { padding: 11px 16px; } .ai-tool .askd__msg--ai .askd__orb { width: 32px; height: 32px; }
+    .ai-tool .askd__orb--big { width: 110px; height: 110px; } .ai-tool .askd__hi { font-size: 17px; }
+    .ai-tool .askd__rows { min-width: 280px; } .ai-tool .askd__rows span { font-size: 15.5px; padding: 6px 0; }
+    .ai-tool .askd__input { margin: 0 20px 20px; min-height: 50px; font-size: 15.5px; } .ai-tool .askd__send { width: 36px; height: 36px; }
+    .ai-tool .ak__page { padding: 18px 24px; gap: 8px; background-image: linear-gradient(90deg, transparent 0 50px, rgba(214,69,69,.35) 50px 51px, transparent 51px), repeating-linear-gradient(transparent 0 41px, #e5ebf5 41px 42px); }
+    .ai-tool .ak__hw { font-size: 19px; } .ai-tool .ak__q { min-height: 42px; } .ai-tool .ak__q > b { width: 32px; font-size: 15px; } .ai-tool .ak__hd { padding-left: 40px; margin-bottom: 8px; }
+    .ai-tool .ak__m { font-size: 20px; min-width: 104px; } .ai-tool .ak__m em { font-size: 16px; } .ai-tool .ak__tick { width: 30px; height: 23px; }
+    .ai-tool .ak__score { font-size: 17px; } .ai-tool .ak__score b { font-size: 28px; }
+    .ai-tool .chk__row, .ai-tool .ak__review .chk__row { padding: 10px 14px; font-size: 16px; } .ai-tool .chk__list { gap: 9px; } .ai-tool .chk__note { font-size: 15px; padding: 11px 14px; }
+    .ai-tool .chk__total b { font-size: 26px; } .ai-tool .chk__approve { font-size: 15px; padding: 9px 20px; }
+    .ai-tool .tp__title { font-size: 18px; } .ai-tool .tp__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; } .ai-tool .tp__form { gap: 18px; }
+    .ai-tool .tp__field small { font-size: 12px; } .ai-tool .tp__sel { font-size: 16px; padding: 11px 32px 11px 14px; }
+    .ai-tool .tp__paper { padding: 18px 24px; gap: 11px; } .ai-tool .tp__head b { font-size: 18px; } .ai-tool .tp__head span { font-size: 13.5px; } .ai-tool .tp__q { font-size: 16px; } .ai-tool .tp__q em { font-size: 14px; } .ai-tool .tp__q:nth-child(n+6) { display: flex; }
+    .ai-tool .rc__flip { width: min(500px, 82%); }
+    .ai-tool .rc__front { padding: 18px 22px; font-size: 15px; background-image: repeating-linear-gradient(transparent 0 33px, #eadfb8 33px 34px); background-position: 0 48px; }
+    .ai-tool .rc__front p { margin-bottom: 10px; } .ai-tool .rc__hd b { font-size: 15px; } .ai-tool .rc__hd u { font-size: 16px; } .ai-tool .rc__hw { font-size: 20px; } .ai-tool .rc__hw--long { font-size: 17px; } .ai-tool .rc__amt { font-size: 28px; }
+    .ai-tool .rc__hw[data-box]::after { font-size: 12px; } .ai-tool .rc__sig { width: 96px; right: 18px; bottom: 10px; }
+    .ai-tool .rc__back { padding: 20px 24px; gap: 12px; font-size: 16px; } .ai-tool .rc__bh b { font-size: 17px; }
+    .ai-tool .rc__months span { font-size: 14px; padding: 6px 0; } .ai-tool .rc__stamp { font-size: 30px; bottom: 66px; right: 24px; }
+    .ai-tool .rc__toast { font-size: 14px; } .ai-tool .rc__toast b { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero centred (re-dealt 17 Nov: the triptych did not fit a two-problem pitch for owners on phones), nav nav-centre, close close-word, footer footer-columns, rhythm surface-pairs, buttons solid, mark the client's logo, grounds none
+     palette: the client's own colours from the EduBuddy logo (navy ink #0b1b36, blue action #2457d6), start.mjs brand; type host (geist, dealt first, failed hero-lines at 1440)
+     brief (17 Nov): lead with the AI calling agent (pending fees, enquiries to admissions), phone first -->
+
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1b2b4d"/><circle cx="31" cy="32" r="15" fill="none" stroke="#fff" stroke-width="7"/><rect x="13.5" y="28.5" width="36" height="7" fill="#fff"/><rect x="31" y="35.5" width="23" height="23" fill="#1b2b4d"/><circle cx="41" cy="41" r="4" fill="#4d90e4"/></svg>EduBuddy</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#problems">Problems</a></div>
+      <div class="nav__item"><a class="nav__link" href="#more-ai">AI tools</a></div>
+      <div class="nav__item"><a class="nav__link" href="#steps">Steps</a></div>
+      <div class="nav__item"><a class="nav__link" href="#parents">Parents</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/login">Log in</a>
+      <a class="btn btn--primary" href="#sign-up">Start free trial</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="#steps"><span>Free for 14 days</span><span class="muted">See the 3 steps</span></a>
+        <h1 id="hero-h">We call parents for your coaching</h1>
+        <p class="hero__lead">Parents pay fees late. Enquiries never join. EduBuddy’s AI calls each one for you, in Hindi or English.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="#sign-up">Start free trial</a></div>
+      </div>
+      <div class="hero__window" role="img" aria-label="EduBuddy's AI calling Mrs. Sharma about her son's pending fee of 4,500 rupees; she says she will pay on Friday and the promise is saved">
+        <div class="ly-piece d-win" aria-hidden="true">
+          <div class="d-win__bar"><span class="d-win__dot"></span><span><b>AI call · Mrs. Sharma</b></span><span class="sp"></span><span>Aarav, Class 10 · fee ₹4,500 due</span></div>
+          <div class="d-win__body">
+            <div class="inbox">
+              <div class="q">Today’s calls</div>
+              <div class="t is-on"><i style="background:#c9d9ff">SS</i><b>Mrs. Sharma</b><time>6:12</time><span>Fee ₹4,500 · will pay Friday</span></div>
+              <div class="t"><i style="background:#cfeedd">RS</i><b>Rohan’s father</b><time>6:20</time><span>Enquiry · demo class Saturday</span></div>
+              <div class="t"><i style="background:#ffe2c2">MR</i><b>Mr. Rao</b><time>6:30</time><span>Fee ₹3,000 · calling now</span></div>
+            </div>
+            <div class="convo">
+              <div class="d-chat" data-ly-steps="900">
+                <div class="d-msg d-msg--bot"><small>AI agent</small>Namaste. Aarav’s November fee of ₹4,500 is due. Can you pay it this week?</div>
+                <div class="d-msg d-msg--me" data-step><small>Mrs. Sharma</small>Yes, I will pay on Friday.</div>
+                <div class="d-tool" data-step>Saved: will pay on Friday</div>
+                <div class="acts" data-step><span>Remind her on Friday</span><span>Pay button sent to her parent panel</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="problems" aria-labelledby="problems-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="problems-h">Two problems at every coaching institute</h2>
+        <p>EduBuddy’s AI agent takes both off your phone.</p>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>The agent collects late fees from parents</h3>
+          <p>No more calling parents again and again. The agent calls each one politely and notes the day they will pay.</p>
+          <div class="panel">
+            <div class="ly-piece fc" id="fc" role="img" aria-label="The AI calls four parents with pending fees one by one: Mrs. Sharma will pay on Friday, Mr. Rao on the 20th, Mrs. Jain and Mr. Meena pay by UPI; 7,500 rupees is collected">
+              <div class="pc-head"><b>Pending fees · Nov</b><span class="fc__left" data-left>₹15,000 due</span></div>
+              <div class="fc__bar" aria-hidden="true"><i data-bar></i></div>
+              <div class="pc-row fc__row" aria-hidden="true"><span class="fc__who">Mrs. Sharma · ₹4,500</span><span class="fc__bub" data-bub>“Friday tak kar dungi”</span><span class="pc-tag is-a" data-tag>Due</span></div>
+              <div class="pc-row fc__row" aria-hidden="true"><span class="fc__who">Mr. Rao · ₹3,000</span><span class="fc__bub" data-bub>“20 tareekh ko”</span><span class="pc-tag is-a" data-tag>Due</span></div>
+              <div class="pc-row fc__row" aria-hidden="true"><span class="fc__who">Mrs. Jain · ₹4,500</span><span class="fc__bub" data-bub>“Abhi UPI karti hoon”</span><span class="pc-tag is-a" data-tag>Due</span></div>
+              <div class="pc-row fc__row" aria-hidden="true"><span class="fc__who">Mr. Meena · ₹3,000</span><span class="fc__bub" data-bub>“Link bhej do, kar deta hoon”</span><span class="pc-tag is-a" data-tag>Due</span></div>
+            </div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>The agent calls back every enquiry</h3>
+          <p>No more forgetting to call back. The agent calls every new enquiry the same day and books a demo class.</p>
+          <div class="panel">
+            <div class="ly-piece fc eq" id="eq" role="img" aria-label="New enquiries arrive one by one and the AI calls each back the same minute: Rohan books a demo on Saturday, Ishita asks for a call on Monday, Kabir's parents visit today and Neel joins">
+              <div class="pc-head"><b>New enquiries · today</b><span class="fc__left" data-left>0 waiting</span></div>
+              <div class="pc-row fc__row eq__row" aria-hidden="true"><span class="fc__who">Rohan · Class 9 maths</span><span class="fc__bub" data-bub>“Demo kab hai?”</span><span class="pc-tag" data-tag></span></div>
+              <div class="pc-row fc__row eq__row" aria-hidden="true"><span class="fc__who">Ishita · Class 11 science</span><span class="fc__bub" data-bub>“Monday ko baat karein?”</span><span class="pc-tag" data-tag></span></div>
+              <div class="pc-row fc__row eq__row" aria-hidden="true"><span class="fc__who">Kabir · Class 10</span><span class="fc__bub" data-bub>“Aaj aakar milte hain”</span><span class="pc-tag" data-tag></span></div>
+              <div class="pc-row fc__row eq__row" aria-hidden="true"><span class="fc__who">Neel · Class 12 physics</span><span class="fc__bub" data-bub>“Admission le lete hain”</span><span class="pc-tag" data-tag></span></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface ai-tool" id="more-ai" aria-labelledby="ai-ask">
+    <div class="wrap">
+      <div class="grid ai-tool__grid">
+        <div class="span-5 ai-tool__text">
+          <p class="ai-tool__step"><span>AI tool 1 of 4</span></p>
+          <h2 id="ai-ask">Ask EduBuddy anything</h2>
+          <p class="ai-tool__lead">Ask about your institute in plain words: top scorers, who missed class, who has not paid. It can add students and record fees too, after you confirm.</p>
+          <ul class="ai-tool__pts"><li>Top scorers, who missed class, who has not paid</li><li>Adds students and records fees, after you confirm</li><li>Answers in English, Hindi or Hinglish</li></ul>
+        </div>
+        <div class="span-7 ai-tool__vis">
+          <div class="panel">
+            <div class="ly-piece askd" id="askd" role="img" aria-label="A chat with Ask EduBuddy: you ask for the top 3 scorers in Class 10 and it lists Ananya Gupta 96%, Kabir Bhatt 93% and Riya Sharma 91%; you ask it to add Riya Singh to Class 9, Batch A, it shows a card to confirm, and the student is saved">
+              <div class="askd__top" aria-hidden="true"><span class="askd__orb"><i></i></span><b>Ask EduBuddy</b><span class="askd__status" data-status>Online</span></div>
+              <div class="askd__chat" aria-hidden="true" data-chat>
+                <div class="askd__hi" data-hi><span class="askd__orb askd__orb--big"><i></i></span><p>Ask anything about your institute</p></div>
+              </div>
+              <div class="askd__input" aria-hidden="true"><span data-typing></span><i class="askd__caret"></i><span class="askd__send"><svg viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface ai-tool ai-tool--flip" id="ai-check" aria-labelledby="ai-check-h">
+    <div class="wrap">
+      <div class="grid ai-tool__grid">
+        <div class="span-5 ai-tool__text">
+          <p class="ai-tool__step"><span>AI tool 2 of 4</span></p>
+          <h2 id="ai-check-h">AI checks the answer sheets</h2>
+          <p class="ai-tool__lead">Teachers photograph the copies. The AI suggests marks, the points that are missing and feedback. The teacher gives the final marks.</p>
+          <ul class="ai-tool__pts"><li>Marks every answer and shows what is missing</li><li>Short feedback for each student</li><li>The teacher changes any mark and approves</li></ul>
+        </div>
+        <div class="span-7 ai-tool__vis">
+          <div class="panel">
+            <div class="ly-piece chk ak" id="chk" role="img" aria-label="Answer checking: the AI marks Aarav Verma's handwritten science answers like a teacher with a red pen, ticks the right answers, underlines the missing unit in question 4 and circles 42 out of 50; the teacher then reviews the marks, gives one more mark on question 4 and approves 43 out of 50">
+              <div class="askd__top" aria-hidden="true"><span class="askd__orb"><i></i></span><b>Check answers</b><span class="chk__who">Science test · Class 10</span><span class="askd__status" data-status>Ready</span></div>
+              <div class="tp__stage" aria-hidden="true">
+                <div class="ak__page" data-page>
+                  <div class="ak__hd"><span class="ak__hw">Aarav Verma · Class 10 · Science</span><span class="ak__score" data-score><b>42</b>/50<svg viewBox="0 0 80 40"><path d="M60 6C40-2 6 4 5 20s30 18 52 14 22-18 6-26"/></svg></span></div>
+                  <div class="ak__q"><b>1.</b><span class="ak__hw">2Mg + O₂ → 2MgO (balanced)</span><span class="ak__m" data-m><svg class="ak__tick" viewBox="0 0 24 18"><path d="M2 10l6 6L22 2"/></svg><i>2/2</i></span></div>
+                  <div class="ak__q"><b>2.</b><span class="ak__hw">Angle of incidence = angle of reflection</span><span class="ak__m" data-m><svg class="ak__tick" viewBox="0 0 24 18"><path d="M2 10l6 6L22 2"/></svg><i>3/3</i></span></div>
+                  <div class="ak__q"><b>3.</b><span class="ak__hw">f = R/2 = 30/2 = 15 cm</span><span class="ak__m" data-m><svg class="ak__tick" viewBox="0 0 24 18"><path d="M2 10l6 6L22 2"/></svg><i>5/5</i></span></div>
+                  <div class="ak__q"><b>4.</b><span class="ak__hw">F = m × a = 5 × 2 = <span class="ak__wave" data-wave>10</span></span><span class="ak__m ak__m--warn" data-m><i>7/10</i><em>unit?</em></span></div>
+                </div>
+                <div class="ak__review is-out" data-review>
+                  <div class="chk__list" data-list></div>
+                  <div class="chk__note" data-note hidden></div>
+                  <div class="chk__foot" data-foot hidden><span class="chk__total">Total <b data-total>42</b>/50</span><span class="chk__approve" data-approve>Approve</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface ai-tool" id="ai-paper" aria-labelledby="ai-paper-h">
+    <div class="wrap">
+      <div class="grid ai-tool__grid">
+        <div class="span-5 ai-tool__text">
+          <p class="ai-tool__step"><span>AI tool 3 of 4</span></p>
+          <h2 id="ai-paper-h">A test paper in one minute</h2>
+          <p class="ai-tool__lead">Pick the class and NCERT chapters. Get a ready paper with marks and an answer key, in Hindi or English.</p>
+          <ul class="ai-tool__pts"><li>Any NCERT class and chapter</li><li>Your institute’s name on top, answer key included</li><li>Download as PDF, saved in My tests</li></ul>
+        </div>
+        <div class="span-7 ai-tool__vis">
+          <div class="panel">
+            <div class="ly-piece chk tp" id="tp" role="img" aria-label="Test paper: Class 10, Science and chapter 10 on light are picked; the AI writes a 40-mark paper with questions on reflection, mirrors and lenses, makes the answer key, and the PDF is downloaded">
+              <div class="askd__top" aria-hidden="true"><span class="askd__orb"><i></i></span><b>Test paper</b><span class="chk__who">NCERT · Hindi or English</span><span class="askd__status" data-status>Ready</span></div>
+              <div class="tp__stage" aria-hidden="true">
+                <div class="tp__form" data-form>
+                  <p class="tp__title">Make a test paper</p>
+                  <div class="tp__grid">
+                    <label class="tp__field"><small>Class</small><span class="tp__sel" data-f="Class 10">Choose</span></label>
+                    <label class="tp__field"><small>Subject</small><span class="tp__sel" data-f="Science">Choose</span></label>
+                    <label class="tp__field"><small>Chapter</small><span class="tp__sel" data-f="Ch 10 · Light">Choose</span></label>
+                    <label class="tp__field"><small>Marks · time</small><span class="tp__sel" data-f="40 marks · 1 hour">Choose</span></label>
+                    <label class="tp__field"><small>Language</small><span class="tp__sel" data-f="English">Choose</span></label>
+                    <label class="tp__field"><small>Questions</small><span class="tp__sel" data-f="Mixed · MCQ + long">Choose</span></label>
+                  </div>
+                  <span class="chk__approve tp__go" data-go>Generate paper</span>
+                </div>
+                <div class="tp__paper is-out" data-paperview>
+                  <div class="tp__head"><b>Your Institute Name</b><span>Class 10 · Science · Ch 10 Light · 40 marks · 1 hour</span></div>
+                  <div class="tp__qs" data-qs></div>
+                  <div class="chk__foot tp__foot" data-foot hidden><span class="tp__key">✓ Answer key ready</span><span class="chk__approve" data-pdf>Download PDF</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface ai-tool ai-tool--flip" id="ai-receipt" aria-labelledby="ai-receipt-h">
+    <div class="wrap">
+      <div class="grid ai-tool__grid">
+        <div class="span-5 ai-tool__text">
+          <p class="ai-tool__step"><span>AI tool 4 of 4</span></p>
+          <h2 id="ai-receipt-h">Scan a fee receipt</h2>
+          <p class="ai-tool__lead">Take a photo of a paper receipt. The AI reads the amount and the student, you confirm, and the fee is recorded.</p>
+          <ul class="ai-tool__pts"><li>Reads handwritten paper receipts</li><li>Matches the student and records the fee</li><li>The parents get the receipt</li></ul>
+        </div>
+        <div class="span-7 ai-tool__vis">
+          <div class="panel">
+            <div class="ly-piece chk rc" id="rc" role="img" aria-label="Scan a fee receipt: a photo of a handwritten receipt for Aarav Verma, Class 10, 4,500 rupees by UPI on 6 December; the AI marks the name, class, amount and date, the receipt turns into a clean digital receipt stamped paid, November is marked paid, and the receipt is sent to the parents on WhatsApp">
+              <div class="askd__top" aria-hidden="true"><span class="askd__orb"><i></i></span><b>Scan receipt</b><span class="chk__who">Front desk</span><span class="askd__status" data-status>Ready</span></div>
+              <div class="rc__stage" aria-hidden="true">
+                <div class="rc__flip" data-flip>
+                  <div class="rc__face rc__front">
+                    <div class="rc__hd"><b>FEE RECEIPT</b><span>No. <u>0131</u></span></div>
+                    <p>Received from <span class="rc__hw" data-box="Name · 98%">Aarav Verma</span></p>
+                    <p>Class <span class="rc__hw" data-box="Class · 99%">10</span> &nbsp; for <span class="rc__hw">Nov</span></p>
+                    <p>Rupees <span class="rc__hw rc__hw--long">four thousand five hundred only</span></p>
+                    <div class="rc__ft"><span class="rc__amt rc__hw" data-box="Amount · 99%">₹ 4,500/-</span><span class="rc__hw" data-box="Date · 97%">6/12/26 · UPI</span></div>
+                    <svg class="rc__sig" viewBox="0 0 60 16"><path d="M2 12c6-9 9-9 9-2s4 3 7-3 5-2 6 2 4 3 7-2 6 0 8 2 5 1 9-3"/></svg>
+                    <span class="chk__beam" data-beam></span>
+                  </div>
+                  <div class="rc__face rc__back">
+                    <div class="rc__bh"><span class="askd__orb"><i></i></span><b>Fee receipt · R-0131</b></div>
+                    <div class="rc__line"><span>Student</span><b>Aarav Verma · Class 10</b></div>
+                    <div class="rc__line"><span>November fee</span><b>₹4,500 · UPI</b></div>
+                    <div class="rc__line"><span>Paid on</span><b>6 Dec 2026</b></div>
+                    <div class="rc__months"><span class="is-paid">Sep</span><span class="is-paid">Oct</span><span data-nov>Nov</span><span>Dec</span></div>
+                    <span class="rc__stamp" data-stamp>PAID</span>
+                  </div>
+                </div>
+                <div class="rc__toast" data-toast><span class="rc__wa"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/></svg></span><span><b>Sent to Aarav’s parents</b><small>Receipt R-0131 · ₹4,500 received <i>✓✓</i></small></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="steps" aria-labelledby="steps-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="steps-h">The calling agent in 3 steps</h2>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-4">
+          <span class="step-num">1</span>
+          <h3>Add the parents to call</h3>
+          <p>Parents with pending fees and new enquiries come from your EduBuddy lists.</p>
+          <div class="panel">
+            <div class="ly-piece">
+              <div class="pc-head"><b>To call today</b><span>6 to 8 pm</span></div>
+              <div class="pc-row"><span>Parents with pending fees</span><span>18</span></div>
+              <div class="pc-row"><span>New enquiries</span><span>14</span></div>
+            </div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-4">
+          <span class="step-num">2</span>
+          <h3>The agent calls each parent</h3>
+          <p>Politely, in Hindi or English, only in the hours you choose.</p>
+          <div class="panel">
+            <div class="ly-piece">
+              <div class="pc-head"><b>AI call · Mr. Rao</b><span class="pc-tag">On a call</span></div>
+              <p class="pc-line"><span>AI agent</span>Meera’s fee of ₹3,000 is due.</p>
+              <p class="pc-line is-them"><span>Mr. Rao</span>I will pay on the 20th.</p>
+            </div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-4">
+          <span class="step-num">3</span>
+          <h3>You read a report on the calls</h3>
+          <p>Every evening: who will pay, who booked a demo, who joined.</p>
+          <div class="panel">
+            <div class="ly-piece">
+              <div class="pc-head"><b>Today’s report</b><span>8 pm</span></div>
+              <div class="pc-row"><span>Promised to pay</span><span>11</span></div>
+              <div class="pc-row"><span>Demo classes booked</span><span>4</span></div>
+              <div class="pc-row"><span>Joined</span><span>2</span></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface dv" id="parents" aria-labelledby="parents-h">
+    <div class="wrap">
+      <div class="grid grid--top dv__head">
+        <div class="span-6 section-head"><h2 id="parents-h">Parent panel for coaching institutes</h2></div>
+        <p class="span-5 start-8 dv__lead">The diary note rarely reaches home. The parent panel does: parents open a link, log in with their mobile number and see their own child.</p>
+      </div>
+      <div class="dv__frame" id="dv" style="--x: 50%">
+        <!-- before: the school diary in the bag -->
+        <div class="dv__paper" aria-hidden="true">
+          <div class="dv__holes"><i></i><i></i><i></i><i></i></div>
+          <div class="dv__ph"><span class="dv__hw">Aarav V. · Cl. 10-A</span><span class="dv__date">Diary · Nov</span></div>
+          <div class="dv__rows">
+            <div class="dv__r"><span class="dv__hw">21/11 — Aarav <u>absent</u>. Pl. sign.</span><span class="dv__sign">Parent's sign: <i></i></span></div>
+            <div class="dv__r"><span class="dv__hw">Sci. test — <b class="dv__circle">42</b>/50. Show to parents!</span></div>
+            <div class="dv__r"><span class="dv__hw">Nov fees ₹4,500 <u class="dv__dbl">due</u> (2nd reminder)</span><span class="dv__hw dv__cut">pay by 10th</span></div>
+            <div class="dv__r"><span class="dv__hw">Ch-10 Light notes — photocopy kara lena</span></div>
+          </div>
+          <span class="dv__stain"></span>
+          <span class="dv__tag">In the school bag</span>
+        </div>
+        <!-- after: the same four things on the parent's phone -->
+        <div class="dv__app" aria-hidden="true">
+          <div class="dv__ah"><span class="dv__av">AV</span><span><b>Aarav Verma</b><small>Class 10 · Batch A</small></span><span class="dv__live"><i></i>Updated today</span></div>
+          <div class="dv__rows">
+            <div class="dv__r dv__card"><span class="dv__main"><span class="dv__k">Attendance · Nov</span><b>20 of 22</b></span><span class="dv__dots"><i></i><i></i><i></i><i></i><i></i><i></i><i class="is-a"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="is-a"></i><i></i><i></i><i></i><i></i><i></i></span></div>
+            <div class="dv__r dv__card"><span class="dv__main"><span class="dv__k">Science test</span><b>42<em>/50</em></b></span><span class="dv__cmp"><span>Class average <b>34</b></span><span>Highest <b>46</b></span></span></div>
+            <div class="dv__r dv__card"><span class="dv__main"><span class="dv__k">November fee</span><b class="dv__ok">₹4,500 paid</b></span><span class="dv__cmp"><span>Receipt <b>R-0158</b></span><span>Balance <b>₹13,500</b></span></span></div>
+            <div class="dv__r dv__card"><span class="dv__main"><span class="dv__k">Notes &amp; quiz</span><b>Light · chapter notes</b></span><span class="dv__cmp"><span class="dv__pdf">PDF</span><span>Practice quiz <b>8/10</b></span></span></div>
+          </div>
+          <span class="dv__tag dv__tag--app">On the parent’s phone</span>
+        </div>
+        <div class="dv__handle" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></span></div>
+        <input class="dv__range" type="range" min="0" max="100" value="50" aria-label="Compare the school diary with the parent panel">
+      </div>
+      <p class="dv__note">No app to download. Attendance, test marks, fees and receipts, notes, practice quizzes and a progress card to share.</p>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 section-head">
+          <h2 id="faq-h">Questions from institute owners</h2>
+          <p>Simple answers before you start the free trial.</p>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Who does the AI agent call?</h3><p>Only parents with a pending fee, and new enquiries you add. Nobody else.</p></div>
+          <div class="faq__item"><h3>Can I choose who the AI agent calls?</h3><p>Yes. You pick the batches and the calling hours. Nobody is called without your approval.</p></div>
+          <div class="faq__item"><h3>Can parents see attendance in the coaching app?</h3><p>Yes. In the parent panel they see their child’s attendance, fees and receipts on their phone.</p></div>
+          <div class="faq__item"><h3>Is the trial free for institutes?</h3><p>Yes. Everything is free for 14 days, and you do not need a card.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sign-up" aria-labelledby="sign-up-h" style="--hm: 2">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 section-head">
+          <h2 id="sign-up-h">Sign up your coaching institute</h2>
+          <p>Every feature, the AI agent included, free for 14 days. Send your name and phone number; we call you, add your batches and pending fees, and the 14 days start from there.</p>
+          <div class="frame trial-frame">
+            <div class="stage stage--fade-b">
+              <div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:40px;--ay-sm:24px">
+                <div class="ui ui-panel ui-checks" data-ui="checklist">
+                  <div class="ui-checks__head"><div class="ui-title">Your free trial</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>1 of 4</div></div>
+                  <div class="ui-checks__bar"><i data-checks-bar style="--k:0.25"></i></div>
+                  <ul class="ui-checks__list">
+                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Send this form</span></li>
+                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">A call from the EduBuddy team</span></li>
+                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Your batches and pending fees added</span></li>
+                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">The AI agent’s first calls</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="span-6 start-7 form-panel">
+          <div class="form-head">
+            <p class="form-head__title">Start your free trial</p>
+            <p class="form-head__sub">Takes 30 seconds · No card needed</p>
+          </div>
+          <form class="form" id="trial-form" action="https://api.web3forms.com/submit" method="post" data-endpoint="https://api.web3forms.com/submit"
+                data-sent="Your free trial request is in. We will call you to set it up." novalidate>
+            <input type="hidden" name="access_key" value="98474fca-20d3-4e56-b11c-b5544b1b584c">
+            <input type="hidden" name="subject" value="New free trial request from the EduBuddy website">
+            <input type="hidden" name="from_name" value="EduBuddy website">
+            <input type="hidden" name="referral_code" id="f-ref" value="">
+            <p id="ref-banner" hidden style="margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#eef3ff;color:#1b49b8;font-size:13px;font-weight:500;"></p>
+            <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <div class="field"><label for="f-name">Your name</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" placeholder="e.g. Rajesh Sharma" required aria-describedby="f-name-err">
+              <p class="field__error" id="f-name-err" hidden>Write your name.</p></div>
+            <div class="field"><label for="f-phone">Phone number</label>
+              <span class="phone-wrap"><span class="phone-wrap__cc" aria-hidden="true">+91</span><input id="f-phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="98765 43210" required pattern="(\+?91[ \-]?)?[6-9][0-9]{4}[ \-]?[0-9]{5}" aria-describedby="f-phone-err"></span>
+              <p class="field__error" id="f-phone-err" hidden>Write a 10-digit mobile number, like 98765 43210.</p></div>
+            <div class="field"><label for="f-students">Students <span class="opt">(optional)</span></label>
+              <select id="f-students" name="students" aria-describedby="f-students-err">
+                <option value="">Choose a number</option>
+                <option>Under 50</option><option>50 to 200</option><option>200 to 500</option><option>More than 500</option>
+              </select>
+              <p class="field__error" id="f-students-err" hidden>Choose how many students you teach.</p></div>
+            <div class="field"><span class="ms-label" id="f-interest-label">Interested in <span class="opt">(optional)</span></span>
+              <details class="ms" id="f-interest">
+                <summary aria-labelledby="f-interest-label f-interest-text"><span id="f-interest-text">Choose one or more</span></summary>
+                <div class="ms__list" role="group" aria-labelledby="f-interest-label">
+                  <label><input type="checkbox" value="AI fee calls">AI fee calls</label>
+                  <label><input type="checkbox" value="AI enquiry calls">AI enquiry calls</label>
+                  <label><input type="checkbox" value="Fees by UPI">Fees by UPI</label>
+                  <label><input type="checkbox" value="Attendance">Attendance</label>
+                  <label><input type="checkbox" value="Test papers">Test papers</label>
+                </div>
+              </details>
+              <input type="hidden" name="interested_in" id="f-interest-value"></div>
+            <div class="field"><label for="f-problem">Your problem <span class="opt">(optional)</span></label>
+              <textarea id="f-problem" name="problem" rows="3" placeholder="e.g. Parents pay fees late and we keep calling them" aria-describedby="f-problem-err"></textarea>
+              <p class="field__error" id="f-problem-err" hidden>Write what is hard for you today.</p></div>
+            <div class="btn-row"><button class="btn btn--primary" type="submit">Start free trial</button></div>
+            <p class="form__status" role="status" data-form-status></p>
+            <p class="form-trust">Free for 14 days · We call you back, Monday to Saturday</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Try the AI calling agent for 14 days</h2><p class="t-lead">Free, with no card. We set it up with your batches and pending fees.</p></div>
+        <a class="btn btn--primary" href="#sign-up">Start free trial<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">EduBuddy</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1b2b4d"/><circle cx="31" cy="32" r="15" fill="none" stroke="#fff" stroke-width="7"/><rect x="13.5" y="28.5" width="36" height="7" fill="#fff"/><rect x="31" y="35.5" width="23" height="23" fill="#1b2b4d"/><circle cx="41" cy="41" r="4" fill="#4d90e4"/></svg>EduBuddy</a>
+          <p class="footer__lede">AI fee and enquiry calls for coaching institutes.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Calls</h3><ul><li><a href="#problems">Problems</a></li><li><a href="#more-ai">AI tools</a></li><li><a href="#steps">Steps</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Parents</h3><ul><li><a href="#parents">Parents</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Questions</h3><ul><li><a href="#faq">Questions</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Account</h3><ul><li><a href="/login">Log in</a></li><li><a href="#contact">Contact</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 EduBuddy</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Quick actions">
+  <a class="btn btn--primary" href="#sign-up">Start free trial</a>
+</nav>
+
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=677875594676625&ev=PageView&noscript=1"></noscript>
+
+<script type="module" src="kit/system.js"></script>
+<script type="module" src="kit/motion/motion.js"></script>
+<script type="module" src="kit/layout/layout.js"></script>
+<script>
+  // "Interested in": keep the picked options in one form field and show them in the closed box.
+  (function () {
+    var box = document.getElementById('f-interest'), out = document.getElementById('f-interest-value'), text = document.getElementById('f-interest-text');
+    if (!box) return;
+    var update = function () {
+      var picked = [].slice.call(box.querySelectorAll('input:checked')).map(function (i) { return i.value; });
+      out.value = picked.join(', ');
+      text.textContent = picked.length ? picked.join(', ') : 'Choose one or more';
+    };
+    box.addEventListener('change', update);
+    // close the list on a tap outside it
+    document.addEventListener('click', function (e) { if (box.open && !box.contains(e.target)) box.open = false; });
+    // after a send the form resets: clear the box's text too
+    box.closest('form').addEventListener('reset', function () { setTimeout(update, 0); });
+  })();
+  // Referral code (?ref=EDU-...) capture + optional partner name lookup.
+  (function () {
+    try {
+      var params = new URLSearchParams(location.search);
+      var code = (params.get('ref') || '').trim();
+      if (code) localStorage.setItem('edubuddy_ref', code);
+      else code = localStorage.getItem('edubuddy_ref') || '';
+      if (!code) return;
+      var input = document.getElementById('f-ref');
+      var banner = document.getElementById('ref-banner');
+      if (input) input.value = code;
+      if (banner) {
+        banner.textContent = 'Referral applied (' + code + ') — priority setup included';
+        banner.hidden = false;
+      }
+      if (/^EDU-/i.test(code)) {
+        fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'public.referralCheck', code: code })
+        }).then(function (r) { return r.json(); }).then(function (d) {
+          if (d && d.valid && banner) banner.textContent = 'Referred by ' + d.instituteName + ' (' + d.code + ') — priority setup included';
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  })();
+
+  // Ask EduBuddy: play a short chat while the card is on screen, then start over.
+  (function () {
+    var box = document.getElementById('askd');
+    if (!box) return;
+    var chat = box.querySelector('[data-chat]'), hi = box.querySelector('[data-hi]'), typing = box.querySelector('[data-typing]');
+    var status = box.querySelector('[data-status]'), send = box.querySelector('.askd__send');
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var timers = [], running = false, visible = false;
+    var later = function (ms, fn) { timers.push(setTimeout(fn, still ? 0 : ms)); };
+    var el = function (html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; };
+    var orb = '<span class="askd__orb"><i></i></span>';
+    var busy = function (on) { box.classList.toggle('is-busy', on); status.classList.toggle('is-busy', on); status.textContent = on ? 'Thinking…' : 'Online'; };
+    var add = function (node) { chat.appendChild(node); while (chat.children.length > 7) chat.removeChild(chat.children[1]); return node; };
+    var type = function (text, done) {
+      if (still) { typing.textContent = text; done(); return; }
+      var i = 0; (function step() { typing.textContent = text.slice(0, ++i); if (i < text.length) timers.push(setTimeout(step, 38 + Math.random() * 40)); else later(350, done); })();
+    };
+    var ask = function (text, then) {
+      type(text, function () {
+        send.classList.add('is-press'); later(140, function () { send.classList.remove('is-press'); });
+        typing.textContent = ''; hi.classList.add('is-gone');
+        add(el('<div class="askd__msg askd__msg--me">' + text + '</div>'));
+        later(350, function () {
+          busy(true);
+          var t = add(el('<div class="askd__msg askd__msg--ai">' + orb + '<div class="askd__bub askd__think"><span class="askd__dots"><i></i><i></i><i></i></span><span>' + then.thinking + '</span></div></div>'));
+          later(1500, function () { busy(false); chat.removeChild(t); then.reply(); });
+        });
+      });
+    };
+    var reset = function () { timers.forEach(clearTimeout); timers = []; [].slice.call(chat.children, 1).forEach(function (c) { chat.removeChild(c); }); hi.classList.remove('is-gone'); typing.textContent = ''; busy(false); };
+    var play = function () {
+      if (running) return; running = true; reset();
+      later(900, function () {
+        ask('Top 3 scorers in Class 10?', { thinking: 'Checking test results…', reply: function () {
+          var m = add(el('<div class="askd__msg askd__msg--ai">' + orb + '<div class="askd__bub">Here are the top 3 in Class 10:<div class="askd__rows"></div></div></div>'));
+          var rows = m.querySelector('.askd__rows');
+          [['Ananya Gupta', '96%'], ['Kabir Bhatt', '93%'], ['Riya Sharma', '91%']].forEach(function (r, i) {
+            later(220 * (i + 1), function () { rows.appendChild(el('<span>' + r[0] + '<b>' + r[1] + '</b></span>')); });
+          });
+          later(2400, function () {
+            ask('Add Riya Singh to Class 9, Batch A', { thinking: 'Preparing the details…', reply: function () {
+              var c = add(el('<div class="askd__msg askd__msg--ai">' + orb + '<div class="askd__card"><small>Add student</small><p>Riya Singh · Class 9 · Batch A</p><div class="askd__btns"><span>Confirm</span><span>Cancel</span></div></div></div>'));
+              later(1700, function () {
+                var b = c.querySelector('.askd__btns span'); b.classList.add('is-press');
+                later(220, function () {
+                  c.querySelector('.askd__btns').replaceWith(el('<span class="askd__ok">✓ Saved · Riya Singh added</span>'));
+                  later(3600, function () { running = false; if (visible && !still) play(); });
+                });
+              });
+            } });
+          });
+        } });
+      });
+    };
+    if (!('IntersectionObserver' in window)) { visible = true; play(); return; }
+    new IntersectionObserver(function (e) {
+      visible = e[0].isIntersecting;
+      if (visible && !running) play();
+    }, { threshold: 0.35 }).observe(box);
+  })();
+
+  // A small player for the self-playing cards: runs while the card is on screen, then starts over.
+  function autoplay(box, run) {
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var timers = [], running = false, visible = false;
+    var api = {
+      later: function (ms, fn) { timers.push(setTimeout(fn, still ? 0 : ms)); },
+      still: still,
+      done: function (pause) { api.later(pause || 3600, function () { running = false; if (visible && !still) start(); }); },
+    };
+    var start = function () { if (running) return; running = true; timers.forEach(clearTimeout); timers = []; run(api); };
+    if (!('IntersectionObserver' in window)) { visible = true; start(); return; }
+    new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible && !running) start(); }, { threshold: 0.35 }).observe(box);
+  }
+  var busyStatus = function (box, text, busy) { var st = box.querySelector('[data-status]'); st.textContent = text; st.classList.toggle('is-busy', !!busy); box.classList.toggle('is-busy', !!busy); };
+  var press = function (el, t, after) { el.classList.add('is-press'); t.later(170, function () { el.classList.remove('is-press'); after(); }); };
+
+  // Parent panel compare: drag (or arrow keys on the range) moves the line; on first sight it sweeps once to show it can.
+  (function () {
+    var box = document.getElementById('dv');
+    if (!box) return;
+    var range = box.querySelector('.dv__range');
+    var set = function (v) { box.style.setProperty('--x', v + '%'); };
+    range.addEventListener('input', function () { touched = true; set(range.value); });
+    var touched = false;
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (e) {
+      if (!e[0].isIntersecting) return;
+      io.disconnect();
+      // 50 → 86 (mostly diary) → 14 (mostly the panel) → 50, unless the visitor grabs it first
+      var keys = [[0, 50], [700, 86], [1900, 14], [2900, 50]], t0 = null;
+      var ease = function (x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+      (function frame(ts) {
+        if (touched) return;
+        if (t0 === null) t0 = ts;
+        var t = ts - t0 - 400;
+        if (t < 0) { requestAnimationFrame(frame); return; }
+        for (var i = 1; i < keys.length; i++) {
+          if (t <= keys[i][0]) {
+            var a = keys[i - 1], b = keys[i], k = ease((t - a[0]) / (b[0] - a[0]));
+            var v = a[1] + (b[1] - a[1]) * k; set(v); range.value = v; requestAnimationFrame(frame); return;
+          }
+        }
+        set(50); range.value = 50;
+      })(performance.now());
+    }, { threshold: 0.5 });
+    io.observe(box);
+  })();
+
+  // Fee calls: ring each parent in turn; promises and payments fill the list, the amount due comes down.
+  (function () {
+    var box = document.getElementById('fc');
+    if (!box) return;
+    var rows = box.querySelectorAll('.fc__row'), left = box.querySelector('[data-left]'), bar = box.querySelector('[data-bar]');
+    var OUT = [['Will pay Fri', 'is-w', 0], ['Will pay 20 Nov', 'is-w', 0], ['Paid ✓', '', 4500], ['Paid ✓', '', 3000]];
+    var TOTAL = 15000;
+    var money = function (n) { return '₹' + n.toLocaleString('en-IN'); };
+    autoplay(box, function (t) {
+      var paid = 0;
+      left.textContent = money(TOTAL) + ' due'; left.classList.remove('is-done'); bar.style.width = '0';
+      [].forEach.call(rows, function (r) { r.classList.remove('is-on'); r.querySelector('[data-bub]').classList.remove('is-on'); var tag = r.querySelector('[data-tag]'); tag.className = 'pc-tag is-a'; tag.textContent = 'Due'; });
+      [].forEach.call(rows, function (r, i) {
+        var at = 700 + i * 2500, tag = r.querySelector('[data-tag]'), bub = r.querySelector('[data-bub]');
+        t.later(at, function () { r.classList.add('is-on'); tag.className = 'pc-tag is-call'; tag.textContent = 'AI calling…'; });
+        t.later(at + 1000, function () { bub.classList.add('is-on'); });
+        t.later(at + 1900, function () {
+          var o = OUT[i]; tag.className = 'pc-tag ' + o[1] + ' is-pop'; tag.textContent = o[0];
+          t.later(220, function () { tag.classList.remove('is-pop'); });
+          if (o[2]) { paid += o[2]; left.textContent = money(TOTAL - paid) + ' due'; bar.style.width = (paid / TOTAL * 100) + '%'; }
+        });
+        t.later(at + 2350, function () { r.classList.remove('is-on'); bub.classList.remove('is-on'); });
+      });
+      t.later(700 + rows.length * 2500, function () {
+        left.textContent = money(7500) + ' collected'; left.classList.add('is-done'); bar.style.width = '50%';
+        t.done(3800);
+      });
+    });
+  })();
+
+  // Enquiry call-backs: enquiries arrive one by one, each is called back the same minute.
+  (function () {
+    var box = document.getElementById('eq');
+    if (!box) return;
+    var rows = box.querySelectorAll('.eq__row'), left = box.querySelector('[data-left]');
+    var OUT = [['Demo Sat 11 am', 'is-b'], ['Call back Mon', 'is-w'], ['Visiting today', 'is-b'], ['Joined ✓', '']];
+    autoplay(box, function (t) {
+      var waiting = 0;
+      var show = function () { left.textContent = waiting + ' waiting'; };
+      left.classList.remove('is-done'); show();
+      [].forEach.call(rows, function (r) { r.classList.remove('is-in', 'is-on'); r.querySelector('[data-bub]').classList.remove('is-on'); var tag = r.querySelector('[data-tag]'); tag.className = 'pc-tag'; tag.textContent = ''; });
+      [].forEach.call(rows, function (r, i) {
+        var at = 500 + i * 2300, tag = r.querySelector('[data-tag]'), bub = r.querySelector('[data-bub]');
+        t.later(at, function () { tag.className = 'pc-tag is-new'; tag.textContent = 'New · just now'; r.classList.add('is-in'); waiting += 1; show(); });
+        t.later(at + 700, function () { r.classList.add('is-on'); tag.className = 'pc-tag is-call'; tag.textContent = 'AI calling…'; });
+        t.later(at + 1350, function () { bub.classList.add('is-on'); });
+        t.later(at + 2000, function () {
+          var o = OUT[i]; tag.className = 'pc-tag ' + o[1] + ' is-pop'; tag.textContent = o[0];
+          t.later(220, function () { tag.classList.remove('is-pop'); });
+          waiting -= 1; show(); r.classList.remove('is-on'); bub.classList.remove('is-on');
+        });
+      });
+      t.later(500 + rows.length * 2300, function () { left.textContent = 'All 4 called back'; left.classList.add('is-done'); t.done(3800); });
+    });
+  })();
+
+  // Check answers: the AI marks the copy like a teacher's red pen, then the teacher reviews, changes one mark and approves.
+  (function () {
+    var box = document.getElementById('chk');
+    if (!box) return;
+    var q = function (s) { return box.querySelector(s); };
+    var page = q('[data-page]'), review = q('[data-review]'), marks = box.querySelectorAll('[data-m]'), wave = q('[data-wave]'), score = q('[data-score]');
+    var list = q('[data-list]'), note = q('[data-note]'), foot = q('[data-foot]'), total = q('[data-total]'), approve = q('[data-approve]');
+    var QS = [['Q1 · Balanced equation', 2, 2], ['Q2 · Laws of reflection', 3, 3], ['Q3 · Focal length', 5, 5], ['Q4 · Force on a body', 7, 10]];
+    autoplay(box, function (t) {
+      page.classList.remove('is-out'); review.classList.add('is-out');
+      [].forEach.call(marks, function (m) { m.classList.remove('is-on'); });
+      wave.classList.remove('is-on'); score.classList.remove('is-on');
+      list.innerHTML = ''; note.hidden = true; foot.hidden = true; total.textContent = '42'; approve.textContent = 'Approve'; approve.className = 'chk__approve';
+      busyStatus(box, 'Ready');
+      t.later(600, function () { busyStatus(box, 'Checking the copy…', true); });
+      [].forEach.call(marks, function (m, i) {
+        if (i === 3) { t.later(1300 + i * 800, function () { wave.classList.add('is-on'); }); t.later(1800 + i * 800, function () { m.classList.add('is-on'); }); }
+        else t.later(1300 + i * 800, function () { m.classList.add('is-on'); });
+      });
+      t.later(1300 + 4 * 800 + 400, function () { score.classList.add('is-on'); busyStatus(box, 'Suggested 42/50'); });
+      var rv = 1300 + 4 * 800 + 2000;
+      t.later(rv, function () { page.classList.add('is-out'); review.classList.remove('is-out'); busyStatus(box, 'Teacher reviewing'); });
+      QS.forEach(function (x, i) {
+        t.later(rv + 400 + i * 300, function () {
+          var r = document.createElement('div'); r.className = 'chk__row' + (x[1] < x[2] ? ' is-warn' : '');
+          r.innerHTML = '<span>' + x[0] + '</span><b>' + x[1] + '/' + x[2] + '</b>'; list.appendChild(r);
+        });
+      });
+      t.later(rv + 400 + QS.length * 300 + 200, function () {
+        note.innerHTML = '<b>AI feedback, Q4:</b> right steps, but the unit (newton) is missing.'; note.hidden = false; foot.hidden = false;
+      });
+      t.later(rv + 400 + QS.length * 300 + 1600, function () {
+        var row = list.lastChild, mark = row.querySelector('b');
+        var step = document.createElement('span'); step.className = 'chk__step'; step.innerHTML = '<i>−</i><i>+</i>'; row.appendChild(step);
+        t.later(600, function () {
+          var plus = step.lastChild;
+          press(plus, t, function () {
+            mark.textContent = '8/10'; mark.classList.add('is-bump'); total.textContent = '43'; total.classList.add('is-bump');
+            t.later(400, function () { mark.classList.remove('is-bump'); total.classList.remove('is-bump'); });
+          });
+        });
+        t.later(1800, function () {
+          press(approve, t, function () { approve.classList.add('is-done'); approve.textContent = '✓ Approved'; step.remove(); busyStatus(box, 'Marks saved'); t.done(3400); });
+        });
+      });
+    });
+  })();
+
+  // Test paper: fill in the form, generate, then the form gives way to the paper; download the PDF.
+  (function () {
+    var box = document.getElementById('tp');
+    if (!box) return;
+    var form = box.querySelector('[data-form]'), view = box.querySelector('[data-paperview]'), sels = box.querySelectorAll('.tp__sel');
+    var go = box.querySelector('[data-go]'), qs = box.querySelector('[data-qs]'), foot = box.querySelector('[data-foot]'), pdf = box.querySelector('[data-pdf]');
+    var QUES = [['Q1.', 'State the two laws of reflection of light.', '2'], ['Q2.', 'Why is a concave mirror used in torches?', '2'],
+      ['Q3.', 'Find the focal length of a mirror with R = 30 cm.', '3'], ['Q4.', 'Draw the ray diagram for a convex lens.', '5'],
+      ['Q5.', 'Define the power of a lens. Give its unit.', '3'], ['Q6.', 'A lens has power −2 D. What kind of lens is it?', '2']];
+    autoplay(box, function (t) {
+      [].forEach.call(sels, function (el) { el.className = 'tp__sel'; el.textContent = 'Choose'; });
+      form.classList.remove('is-out'); view.classList.add('is-out');
+      qs.innerHTML = ''; foot.hidden = true; pdf.textContent = 'Download PDF'; pdf.className = 'chk__approve';
+      go.className = 'chk__approve tp__go'; go.textContent = 'Generate paper'; busyStatus(box, 'Ready');
+      [].forEach.call(sels, function (el, i) {
+        t.later(500 + i * 520, function () { el.classList.add('is-focus'); });
+        t.later(800 + i * 520, function () { el.classList.remove('is-focus'); el.classList.add('is-set'); el.textContent = el.getAttribute('data-f'); });
+      });
+      var gen = 800 + sels.length * 520 + 300;
+      t.later(gen, function () { press(go, t, function () { go.textContent = 'Writing the paper…'; busyStatus(box, 'Writing questions…', true); }); });
+      t.later(gen + 1100, function () { form.classList.add('is-out'); view.classList.remove('is-out'); });
+      QUES.forEach(function (q, i) {
+        t.later(gen + 1500 + i * 560, function () {
+          var d = document.createElement('div'); d.className = 'tp__q';
+          d.innerHTML = '<b>' + q[0] + '</b><span>' + q[1] + '</span><em>(' + q[2] + ')</em>';
+          qs.appendChild(d);
+        });
+      });
+      var end = gen + 1500 + QUES.length * 560;
+      t.later(end + 150, function () { busyStatus(box, 'Paper ready'); foot.hidden = false; });
+      t.later(end + 1700, function () {
+        press(pdf, t, function () { pdf.textContent = '✓ Downloaded'; pdf.classList.add('is-done'); busyStatus(box, 'Saved to My tests'); t.done(3200); });
+      });
+    });
+  })();
+
+  // Scan a fee receipt: the photo lands, the AI boxes what it read, the slip turns over into a paid receipt, the parents get it.
+  (function () {
+    var box = document.getElementById('rc');
+    if (!box) return;
+    var q = function (s) { return box.querySelector(s); };
+    var flip = q('[data-flip]'), beam = q('[data-beam]'), stamp = q('[data-stamp]'), nov = q('[data-nov]'), toast = q('[data-toast]');
+    var found = box.querySelectorAll('.rc__hw[data-box]');
+    autoplay(box, function (t) {
+      flip.className = 'rc__flip'; beam.classList.remove('is-on'); stamp.classList.remove('is-on'); nov.className = ''; toast.classList.remove('is-on');
+      [].forEach.call(found, function (el) { el.classList.remove('is-found', 'is-now'); });
+      busyStatus(box, 'Ready');
+      t.later(300, function () { flip.classList.add('is-in'); busyStatus(box, 'Photo taken'); });
+      t.later(1300, function () { beam.classList.remove('is-on'); void beam.offsetWidth; beam.classList.add('is-on'); busyStatus(box, 'Reading handwriting…', true); });
+      [].forEach.call(found, function (el, i) {
+        t.later(2400 + i * 520, function () { [].forEach.call(found, function (x) { x.classList.remove('is-now'); }); el.classList.add('is-found', 'is-now'); });
+      });
+      var read = 2400 + found.length * 520 + 700;
+      t.later(read - 200, function () { [].forEach.call(found, function (x) { x.classList.remove('is-now'); }); });
+      t.later(read, function () { beam.classList.remove('is-on'); busyStatus(box, 'Matched: Aarav Verma'); flip.classList.remove('is-in'); flip.classList.add('is-straight'); });
+      t.later(read + 700, function () { flip.classList.remove('is-straight'); flip.classList.add('is-flipped'); busyStatus(box, 'Recording fee…', true); });
+      t.later(read + 1700, function () { stamp.classList.add('is-on'); nov.className = 'is-paid is-now'; busyStatus(box, 'Fee recorded'); });
+      t.later(read + 2400, function () { nov.className = 'is-paid'; toast.classList.add('is-on'); });
+      t.later(read + 2500, function () { t.done(3800); });
+    });
+  })();
+
+  // Meta Pixel: count a lead once the free trial form has really been sent (system.js shows data-sent only then).
+  (function () {
+    var form = document.getElementById('trial-form');
+    var status = form && form.querySelector('[data-form-status]');
+    if (!status || !('MutationObserver' in window)) return;
+    new MutationObserver(function () {
+      if (status.textContent === form.dataset.sent && typeof fbq === 'function') fbq('track', 'Lead', { content_name: 'Free trial request' });
+    }).observe(status, { childList: true, characterData: true, subtree: true });
+  })();
+</script>
+</body>
+</html>
